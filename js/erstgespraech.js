@@ -51,7 +51,7 @@ const WC_CONFIG = {
     hubspotUrl: 'https://meetings-eu1.hubspot.com/wiesel-capital/erstgesprach'
   },
 
-  /* ⚠️ EINTRAGEN: Kanal-URL für die Abschlussansicht unter 100.000 €.
+  /* ⚠️ EINTRAGEN: Kanal-URL für die Abschlussansicht unter 250.000 €.
      Im Repository ist kein YouTube-Kanal verlinkt (Footer führt Instagram,
      Facebook, LinkedIn, X und TikTok). Solange leer, verweist die Ansicht
      auf die vorhandene Strategie-Seite statt auf einen erfundenen Link. */
@@ -64,16 +64,12 @@ const WC_CONFIG = {
    geht ausschließlich sie, nie das Label.
 
    `qualifiziert: false` blendet die Terminbuchung aus. Das ist die einzige
-   Stelle im Code, an der die Schwelle von 100.000 € festgelegt ist.
-
-   Achtung, bewusster Unterschied: Die Landingpage spricht Anleger ab
-   250.000 € an (Überschrift, "Für wen"-Liste, Absagetext). Einen Termin
-   buchen kann weiterhin, wer mindestens 100.000 € angibt. Soll auch das
-   Formular erst ab 250.000 € durchlassen: bei '100_250' auf
-   `qualifiziert: false` stellen. */
+   Stelle im Code, an der die Schwelle von 250.000 € festgelegt ist: Die
+   beiden Klassen darunter sehen statt des Kalenders den Absagetext. Ihre
+   Angaben gehen trotzdem an HubSpot. */
 const VERMOEGENSKLASSEN = [
   { id: 'u100',      label: 'Unter 100.000 €',       hubspot: 'under_100k', qualifiziert: false },
-  { id: '100_250',   label: '100.000–250.000 €',     hubspot: '100k_250k',  qualifiziert: true  },
+  { id: '100_250',   label: '100.000–250.000 €',     hubspot: '100k_250k',  qualifiziert: false },
   { id: '250_500',   label: '250.000–500.000 €',     hubspot: '250k_500k',  qualifiziert: true  },
   { id: '500_1000',  label: '500.000–1.000.000 €',   hubspot: '500k_1m',    qualifiziert: true  },
   { id: '1000_2500', label: '1.000.000–2.500.000 €', hubspot: '1m_2_5m',    qualifiziert: true  },
@@ -154,7 +150,7 @@ const QUELLEN = [
      Schritt 3  Vermögen    → eine von sechs Klassen
      Schritt 4  Quelle      → eine von sechs Angaben (+ Freitext bei Sonstiges)
      danach     einmalige Übermittlung an HubSpot
-                → ab 100.000 €: Terminbuchung in derselben Sektion
+                → ab 250.000 €: Terminbuchung in derselben Sektion
                 → darunter:     freundliche Abschlussansicht ohne Kalender
 
    Die Eingaben bleiben bis zum Schluss ausschließlich im Zustand unten.
