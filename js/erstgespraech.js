@@ -64,7 +64,13 @@ const WC_CONFIG = {
    geht ausschließlich sie, nie das Label.
 
    `qualifiziert: false` blendet die Terminbuchung aus. Das ist die einzige
-   Stelle im Code, an der die Schwelle von 100.000 € festgelegt ist. */
+   Stelle im Code, an der die Schwelle von 100.000 € festgelegt ist.
+
+   Achtung, bewusster Unterschied: Die Landingpage spricht Anleger ab
+   250.000 € an (Überschrift, "Für wen"-Liste, Absagetext). Einen Termin
+   buchen kann weiterhin, wer mindestens 100.000 € angibt. Soll auch das
+   Formular erst ab 250.000 € durchlassen: bei '100_250' auf
+   `qualifiziert: false` stellen. */
 const VERMOEGENSKLASSEN = [
   { id: 'u100',      label: 'Unter 100.000 €',       hubspot: 'under_100k', qualifiziert: false },
   { id: '100_250',   label: '100.000–250.000 €',     hubspot: '100k_250k',  qualifiziert: true  },
@@ -508,8 +514,8 @@ const QualificationForm = (function () {
   function dankeAnsicht() {
     const yt = WC_CONFIG.youtubeUrl;
     const text = yt
-      ? 'Unser Mentoring richtet sich aktuell primär an Anleger mit mindestens 100.000 € investierbarem Vermögen. Auf unserem YouTube-Kanal findest du bereits viele kostenlose Inhalte rund um Investments und Vermögensaufbau.'
-      : 'Unser Mentoring richtet sich aktuell primär an Anleger mit mindestens 100.000 € investierbarem Vermögen. Wie wir Vermögen strukturieren und Risiken steuern, kannst du dir in Ruhe auf unserer Strategie-Seite ansehen.';
+      ? 'Unser Mentoring richtet sich aktuell primär an Anleger mit mindestens 250.000 € investierbarem Vermögen. Auf unserem YouTube-Kanal findest du bereits viele kostenlose Inhalte rund um Investments und Vermögensaufbau.'
+      : 'Unser Mentoring richtet sich aktuell primär an Anleger mit mindestens 250.000 € investierbarem Vermögen. Wie wir Vermögen strukturieren und Risiken steuern, kannst du dir in Ruhe auf unserer Strategie-Seite ansehen.';
 
     const cta = yt
       ? `<a href="${esc(yt)}" target="_blank" rel="noopener" class="btn-p qf-next">
