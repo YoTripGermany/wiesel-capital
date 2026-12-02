@@ -3,7 +3,7 @@
    ============================================================
    1. Helfer (Meldungen, Server-Anfragen)
    2. Anmeldung
-   3. Artikelliste
+   3. Artikelliste und Report-Anfragen
    4. Editor
       4.1 Felder & Zustand        4.4 Bilder
       4.2 Werkzeugleiste          4.5 Speichern & Veröffentlichen
@@ -102,6 +102,19 @@
       if (!confirm('„' + button.dataset.title + '“ endgültig löschen?\n\nDas lässt sich nicht rückgängig machen.')) return;
       try {
         await api('DELETE', '/admin/api/posts/' + button.dataset.delete);
+        location.reload();
+      } catch (error) {
+        toast(error.message, { error: true });
+      }
+    });
+  });
+
+
+  document.querySelectorAll('[data-delete-lead]').forEach(function (button) {
+    button.addEventListener('click', async function () {
+      if (!confirm('Anfrage von ' + button.dataset.title + ' endgültig löschen?')) return;
+      try {
+        await api('DELETE', '/admin/api/leads/' + button.dataset.deleteLead);
         location.reload();
       } catch (error) {
         toast(error.message, { error: true });

@@ -6,25 +6,28 @@
      /admin/login           Anmeldung
      /admin/artikel/neu     neuer Artikel
      /admin/artikel/<id>    Artikel bearbeiten
+     /admin/anfragen        Report-Anfragen von der Landingpage /report
+     /admin/anfragen.csv    dieselben Anfragen als Tabelle zum Herunterladen
 
    Schnittstelle (nur angemeldet, JSON):
      POST   /admin/api/login | /admin/api/logout
      POST   /admin/api/posts          anlegen
      PUT    /admin/api/posts/<id>     speichern
      DELETE /admin/api/posts/<id>     löschen
+     DELETE /admin/api/leads/<id>     Report-Anfrage löschen
      POST   /admin/api/images         Bild hochladen (Rohdaten)
    ============================================================ */
 
 import crypto from 'node:crypto';
 import path from 'node:path';
 import express from 'express';
-import { DEFAULT_AUTHOR } from './config.js';
+import { DEFAULT_AUTHOR, HUBSPOT_REPORT_FORM_GUID } from './config.js';
 import * as db from './db.js';
 import * as auth from './auth.js';
 import { cleanArticleHtml, cleanLine } from './sanitize.js';
 import { slugify } from './util.js';
 import { imageUrl } from './blog.js';
-import { loginPage, dashboardPage, editorPage, adminNoticePage } from './views/admin.js';
+import { loginPage, dashboardPage, editorPage, leadsPage, adminNoticePage } from './views/admin.js';
 
 export const adminRouter = express.Router();
 
@@ -60,7 +63,34 @@ adminRouter.get('/admin/login', (req, res) => {
 });
 
 adminRouter.get('/admin', requireLoginPage, async (req, res) => {
-  page(res, dashboardPage({ posts: await db.listAllPosts() }));
+  const [posts, leadCount] = await Promise.all([db.listAllPosts(), db.countLeads()]);
+  page(res, dashboardPage({ posts, leadCount }));
+});
+
+adminRouter.get('/admin/anfragen', requireLoginPage, async (req, res) => {
+  page(res, leadsPage({ leads: await db.listLeads(), hubspotConnected: Boolean(HUBSPOT_REPORT_FORM_GUID) }));
+});
+
+/* Tabelle für Excel: Semikolon als Trenner und UTF-8 mit Kennung, damit
+   Umlaute stimmen. Werte, die Excel als Formel lesen würde (z. B. eine
+   Telefonnummer mit "+"), bekommen einen Tabulator vorangestellt. */
+adminRouter.get('/admin/anfragen.csv', requireLoginPage, async (req, res) => {
+  const cell = value => {
+    let text = String(value ?? '');
+    if (/^[=+\-@]/.test(text)) text = `\t${text}`;
+    return `"${text.replace(/"/g, '""')}"`;
+  };
+  const stamp = new Intl.DateTimeFormat('de-DE', { dateStyle: 'short', timeStyle: 'short', timeZone: 'Europe/Berlin' });
+  const leads = await db.listLeads(100000);
+  const lines = [
+    ['Datum', 'Vorname', 'E-Mail', 'Telefon', 'Quelle', 'An HubSpot übermittelt'].map(cell).join(';'),
+    ...leads.map(l => [stamp.format(new Date(l.created_at)), l.first_name, l.email, l.phone, l.source, l.hubspot_sent ? 'ja' : 'nein'].map(cell).join(';')),
+  ];
+  res.set({
+    'Content-Type': 'text/csv; charset=utf-8',
+    'Content-Disposition': `attachment; filename="report-anfragen-${new Date().toISOString().slice(0, 10)}.csv"`,
+  });
+  res.send(`\ufeff${lines.join('\r\n')}\r\n`);
 });
 
 adminRouter.get('/admin/artikel/neu', requireLoginPage, async (req, res) => {
@@ -215,6 +245,12 @@ api.post('/images', express.raw({ type: () => true, limit: '6mb' }), async (req,
   const id = crypto.randomBytes(12).toString('hex');
   await db.saveImage({ id, mime, data });
   res.status(201).json({ url: imageUrl(id, mime) });
+});
+
+api.delete('/leads/:id', async (req, res) => {
+  const deleted = postId(req) ? await db.deleteLead(postId(req)) : false;
+  if (!deleted) return res.status(404).json({ error: 'Diese Anfrage gibt es nicht mehr.' });
+  res.json({ ok: true });
 });
 
 api.use((req, res) => res.status(404).json({ error: 'Nicht gefunden.' }));

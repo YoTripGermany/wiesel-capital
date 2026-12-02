@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+
+  <title>Kostenloser Report für Unternehmer | Wiesel Capital</title>
+  <meta name="description" content="Der kostenlose 20-Seiten-Report für Unternehmer: Wie du dein Kapital regelbasiert investierst und selbst in schweren Börsenkrisen die Ruhe behältst."/>
+
+  <!-- Kampagnenseite für den Report (Broschüre für Unternehmer). Wie
+       /erstgespraech nicht im Index; `follow`, damit die Linkziele
+       (Impressum, Datenschutz, Risikohinweis) normal gecrawlt werden. -->
+  <meta name="robots" content="noindex, follow"/>
+  <link rel="canonical" href="https://wiesel-capital.com/report"/>
+  <link rel="icon" type="image/png" href="Fotos Webseite/Gemini_Generated_Image_eu28dkeu28dkeu28.png"/>
+  <link rel="apple-touch-icon" href="Fotos Webseite/Gemini_Generated_Image_eu28dkeu28dkeu28.png"/>
+
+  <meta property="og:type"        content="website"/>
+  <meta property="og:url"         content="https://wiesel-capital.com/report"/>
+  <meta property="og:locale"      content="de_DE"/>
+  <meta property="og:site_name"   content="Wiesel Capital"/>
+  <meta property="og:title"       content="Kostenloser Report für Unternehmer | Wiesel Capital"/>
+  <meta property="og:description" content="Wie du als Unternehmer dein Kapital regelbasiert investierst und selbst in schweren Börsenkrisen die Ruhe behältst. 20 Seiten, kostenlos."/>
+  <meta property="og:image"       content="https://wiesel-capital.com/img/report/report-og.jpg"/>
+  <meta property="og:image:alt"   content="Der Report für Unternehmer von Wiesel Capital"/>
+  <meta property="og:image:width"  content="1200"/>
+  <meta property="og:image:height" content="630"/>
+  <meta name="twitter:card"       content="summary_large_image"/>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;0,700;1,300;1,400&family=Jost:wght@200;300;400;500;600&family=Plus+Jakarta+Sans:ital,wght@0,400;0,500;0,600;0,700;0,800;1,600;1,700&display=swap" rel="stylesheet"/>
+
+  <link rel="preload" as="image" href="img/report/report-mockup.webp"/>
+
+  <!-- Globales Design-System, dann die Bausteine der Landingpage
+       /erstgespraech (Kopfzeile, Hero, Häkchen, Footer — sie werden hier
+       wiederverwendet) und zuletzt nur das, was diese Seite zusätzlich
+       braucht. -->
+  <link rel="stylesheet" href="css/style.css?v=106"/>
+  <link rel="stylesheet" href="css/erstgespraech.css?v=12"/>
+  <link rel="stylesheet" href="css/report.css?v=1"/>
+
+  <!-- Ohne JavaScript bleiben .fade-Elemente sonst unsichtbar. -->
+  <noscript>
+    <style>.fade { opacity: 1 !important; transform: none !important; }</style>
+  </noscript>
+
+  <!-- Cookie-Einwilligung: lädt Meta-Pixel, HubSpot-Tracking und
+       Contentsquare erst nach Zustimmung (siehe js/consent.js). -->
+  <script src="js/consent.js?v=1"></script>
+
+</head>
+<!-- page-erstgespraech: übernimmt die reduzierte Kopfzeile dieser Seitenart. -->
+<body class="page-erstgespraech page-report">
+
+<a href="#main" class="skip-link">Zum Inhalt springen</a>
+
+<!-- ── REDUZIERTE KOPFZEILE ──
+     Wie auf /erstgespraech ohne Hauptnavigation: Die Seite hat ein Ziel —
+     den Report freischalten. -->
+<nav id="nav">
+  <div class="nav-bg">
+    <div class="container">
+      <div class="nav-inner">
+        <a href="/" class="logo" aria-label="Zur Startseite von Wiesel Capital">
+          <img src="logo-wiesel-capital.png" alt="Wiesel Capital" class="logo-img" width="160" height="32"/>
+        </a>
+      </div>
+    </div>
+  </div>
+</nav>
+
+
+<main id="main">
+
+  <!-- ── HERO ──
+       Dunkle Bühne mit der Kernaussage, darunter die helle Karte:
+       links der Report, rechts das Formular. -->
+  <section class="lp-hero rp-hero" id="start">
+    <span class="lp-hero-stage" aria-hidden="true"><span class="lp-hero-glow"></span></span>
+    <div class="container">
+
+      <div class="lp-hero-head">
+        <p class="lp-hero-eyebrow"><span class="lp-hero-dot" aria-hidden="true"></span>Neu: Kostenloser Report für Unternehmer</p>
+        <h1 class="lp-hero-h1">Dein Unternehmen läuft nach System. <em>Dein Geld wartet auf einen Plan.</em></h1>
+        <p class="lp-hero-sub">Der 20-Seiten-Report zeigt dir, wie du als Unternehmer dein Kapital regelbasiert investierst&nbsp;– und selbst in schweren Börsenkrisen die Ruhe behältst.</p>
+      </div>
+
+      <div class="rp-card">
+
+        <div class="rp-mock">
+          <img src="img/report/report-mockup.webp" width="1200" height="900"
+               alt="Der Report „Vermögensaufbau und Sicherung für erfolgreiche Unternehmer“ von Wiesel Capital: Titelseite und zwei Innenseiten"/>
+        </div>
+
+        <!-- ══════════════════════════════════════════════════════════════
+             FORMULAR
+             Geht an /api/report-anfrage (server/report.js): Die Anfrage wird
+             gespeichert und ist unter /admin/anfragen zu sehen; danach führt
+             die Seite auf /report-danke. Funktioniert auch ohne JavaScript —
+             js/report.js ergänzt nur Prüfung und Fehlermeldungen.
+
+             Der Einwilligungstext unten steht wortgleich in server/report.js
+             (CONSENT_TEXT) und wird mit jeder Anfrage gespeichert. Bei
+             Änderungen beide Stellen anpassen.
+             ══════════════════════════════════════════════════════════════ -->
+        <form class="rp-form" id="anfrage" action="/api/report-anfrage" method="post" data-report-form>
+          <h2 class="rp-form-h">Jetzt kostenlos lesen</h2>
+          <p class="rp-form-sub">20 Seiten · PDF · sofort verfügbar</p>
+
+          <div class="rp-field">
+            <label class="qf-label" for="rp-vorname">Vorname</label>
+            <input class="qf-input" id="rp-vorname" name="vorname" type="text" autocomplete="given-name" maxlength="60" required/>
+          </div>
+          <div class="rp-field">
+            <label class="qf-label" for="rp-email">E-Mail-Adresse</label>
+            <input class="qf-input" id="rp-email" name="email" type="email" autocomplete="email" inputmode="email" maxlength="160" required/>
+          </div>
+          <div class="rp-field">
+            <label class="qf-label" for="rp-telefon">Telefonnummer</label>
+            <input class="qf-input" id="rp-telefon" name="telefon" type="tel" autocomplete="tel" inputmode="tel" maxlength="40" required/>
+          </div>
+
+          <!-- Für Menschen unsichtbar; Skripte, die jedes Feld ausfüllen, verraten sich hier. -->
+          <div class="rp-hp" aria-hidden="true">
+            <label for="rp-firma-website">Website</label>
+            <input id="rp-firma-website" name="firma_website" type="text" tabindex="-1" autocomplete="off"/>
+          </div>
+          <input type="hidden" name="quelle" value=""/>
+
+          <p class="qf-error rp-form-error" role="alert" data-report-error hidden></p>
+
+          <button type="submit" class="btn-p lp-cta rp-submit">
+            <span class="btn-text-wrap">
+              <span class="btn-text btn-text-a" data-report-label>Report kostenlos freischalten</span>
+              <span class="btn-text btn-text-b" data-report-label>Report kostenlos freischalten</span>
+            </span>
+            <svg class="lp-cta-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+          </button>
+
+          <p class="rp-consent">Mit dem Absenden willigst du ein, dass Wiesel Capital dich per E-Mail und Telefon zum Report und zum Investoren-Mentoring kontaktiert. Die Einwilligung kannst du jederzeit widerrufen. <a href="datenschutz">Datenschutzerklärung</a></p>
+        </form>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ── VERTRAUEN ──
+       1:1 von /erstgespraech bzw. der Startseite übernommen, inklusive
+       id="trust": Gestaltung aus style.css und das mobile Laufband aus
+       js/script.js greifen damit ohne eigene Regeln. Bei Änderungen alle
+       drei Seiten anpassen. -->
+  <section id="trust">
+    <div class="container">
+      <div class="trust-grid">
+        <button type="button" class="trust-item trust-item--action fade" onclick="document.getElementById('certLightbox').classList.add('open')">
+          <div class="trust-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="8" r="7"/><polyline points="8.21 13.89 7 23 12 20 17 23 15.79 13.88"/></svg></div>
+          <h3 class="trust-h">Wertpapieranalyst der Frankfurt School of Finance</h3>
+          <p class="trust-p">Offizielles Zertifikat von Finn Wiesel.</p>
+          <span class="trust-link">Zertifikat ansehen →</span>
+        </button>
+        <a href="https://de.trustpilot.com/review/wiesel-capital.com" target="_blank" rel="noopener" class="trust-item trust-item--action fade d1">
+          <div class="trust-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></div>
+          <h3 class="trust-h">Hervorragend auf Trustpilot bewertet</h3>
+          <div class="trust-stars" aria-hidden="true">★★★★★</div>
+          <span class="trust-link">Bewertungen ansehen →</span>
+        </a>
+        <a href="https://www.linkedin.com/in/finn-alexander-wiesel-4826942a6/" target="_blank" rel="noopener" class="trust-item trust-item--action fade d2">
+          <div class="trust-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg></div>
+          <h3 class="trust-h">Über 12 Jahre Börsenerfahrung</h3>
+          <p class="trust-p">Head Coach &amp; Teamleiter bei Deutschlands größtem Investment Coach Anbieter.</p>
+          <span class="trust-link">Werdegang ansehen →</span>
+        </a>
+
+        <!-- Duplicate set, mobile-only carousel: lets the auto-scroll loop
+             seamlessly from the 3rd card back to the 1st. Hidden from
+             assistive tech / keyboard tabbing since it repeats the cards
+             above; desktop never shows these (see .trust-item--dup CSS). -->
+        <button type="button" class="trust-item trust-item--action trust-item--dup" tabindex="-1" aria-hidden="true" onclick="document.getElementById('certLightbox').classList.add('open')">
+          <div class="trust-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="8" r="7"/><polyline points="8.21 13.89 7 23 12 20 17 23 15.79 13.88"/></svg></div>
+          <h3 class="trust-h">Wertpapieranalyst der Frankfurt School of Finance</h3>
+          <p class="trust-p">Offizielles Zertifikat von Finn Wiesel.</p>
+          <span class="trust-link">Zertifikat ansehen →</span>
+        </button>
+        <a href="https://de.trustpilot.com/review/wiesel-capital.com" target="_blank" rel="noopener" class="trust-item trust-item--action trust-item--dup" tabindex="-1" aria-hidden="true">
+          <div class="trust-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></div>
+          <h3 class="trust-h">Hervorragend auf Trustpilot bewertet</h3>
+          <div class="trust-stars" aria-hidden="true">★★★★★</div>
+          <span class="trust-link">Bewertungen ansehen →</span>
+        </a>
+        <a href="https://www.linkedin.com/in/finn-alexander-wiesel-4826942a6/" target="_blank" rel="noopener" class="trust-item trust-item--action trust-item--dup" tabindex="-1" aria-hidden="true">
+          <div class="trust-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg></div>
+          <h3 class="trust-h">Über 12 Jahre Börsenerfahrung</h3>
+          <p class="trust-p">Head Coach &amp; Teamleiter bei Deutschlands größtem Investment Coach Anbieter.</p>
+          <span class="trust-link">Werdegang ansehen →</span>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── NACH DEM REPORT ── -->
+  <section class="page-sec" id="inhalt">
+    <div class="panel panel--cream">
+    <div class="container">
+      <div class="rp-learn">
+
+        <div class="rp-learn-body fade">
+          <span class="eyebrow">20 Seiten · rund 15 Minuten Lesezeit</span>
+          <h2 class="rp-h2">Nach diesem Report <em>weißt du&nbsp;…</em></h2>
+          <ul class="rp-checks">
+            <li><span class="lp-check" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6.5 9.5 17 4 11.5"/></svg></span><span>welcher Teil deines Geschäftskontos <strong>arbeiten darf</strong>&nbsp;– und welcher als Reserve im Unternehmen bleibt</span></li>
+            <li><span class="lp-check" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6.5 9.5 17 4 11.5"/></svg></span><span>was es dich kostet, Geld <strong>jahrelang liegen zu lassen</strong>&nbsp;– gerechnet an einem konkreten Beispiel</span></li>
+            <li><span class="lp-check" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6.5 9.5 17 4 11.5"/></svg></span><span>wie ein <strong>regelbasiertes System</strong> aussieht, das Risiken absichert, bevor es an den Märkten eng wird</span></li>
+            <li><span class="lp-check" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6.5 9.5 17 4 11.5"/></svg></span><span>wie du das in <strong>unter 30 Minuten pro Woche</strong> umsetzt&nbsp;– privat oder über das Depot deiner GmbH</span></li>
+          </ul>
+          <a href="#anfrage" class="btn-p lp-cta">
+            <span class="btn-text-wrap">
+              <span class="btn-text btn-text-a">Report kostenlos freischalten</span>
+              <span class="btn-text btn-text-b">Report kostenlos freischalten</span>
+            </span>
+            <svg class="lp-cta-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+          </a>
+        </div>
+
+        <figure class="rp-learn-photo fade d1">
+          <img src="img/report/finn-wiesel.jpg" width="1000" height="667" alt="Finn Wiesel vor der Frankfurter Skyline" loading="lazy"/>
+          <figcaption><strong>Finn Wiesel</strong>Gründer von Wiesel Capital · Ex-Banker · Wertpapieranalyst</figcaption>
+        </figure>
+
+      </div>
+    </div>
+    </div>
+  </section>
+
+  <!-- ── WAS IM REPORT STECKT ── -->
+  <section class="page-sec" id="einblick">
+    <div class="panel panel--dark rp-inside">
+    <div class="container">
+      <div class="sec-head fade">
+        <h2 class="sec-h2 light">Was im Report <em>steckt</em></h2>
+        <p class="sec-sub light">Rechenbeispiele, Zahlen aus fast 40&nbsp;Jahren und ein Fall aus der Praxis&nbsp;– auf 20&nbsp;Seiten.</p>
+      </div>
+
+      <div class="rp-items">
+        <article class="rp-item fade">
+          <div class="rp-item-media"><img src="img/report/seite-05.jpg" width="720" height="1018" alt="Seite aus dem Report: Welcher Teil deines Kontostands darf arbeiten?" loading="lazy"/></div>
+          <div class="rp-item-body">
+            <span class="rp-item-tag">Liquiditäts-Check</span>
+            <h3 class="rp-item-h">Welcher Teil deines Geldes arbeiten darf</h3>
+            <p class="rp-item-p">Betriebsreserve, feste Termine, investierbares Vermögen: So trennst du, was dein Unternehmen sichert und was für deine Unabhängigkeit arbeiten kann.</p>
+          </div>
+        </article>
+        <article class="rp-item fade d1">
+          <div class="rp-item-media"><img src="img/report/seite-10.jpg" width="720" height="1018" alt="Seite aus dem Report: sechs Börsenkrisen seit 1987 im Vergleich" loading="lazy"/></div>
+          <div class="rp-item-body">
+            <span class="rp-item-tag">Krisen-Check 1987–2026</span>
+            <h3 class="rp-item-h">Was ein System taugt, wenn die Märkte fallen</h3>
+            <p class="rp-item-p">Sechs große Börsenkrisen im direkten Vergleich: das Wiesel-System gegen das klassische 60/40-Depot&nbsp;– im Backtest über fast 40&nbsp;Jahre.*</p>
+          </div>
+        </article>
+        <article class="rp-item fade d2">
+          <div class="rp-item-media"><img src="img/report/seite-15.jpg" width="720" height="1018" alt="Seite aus dem Report: der 5-Schritte-Plan aus der Fallstudie" loading="lazy"/></div>
+          <div class="rp-item-body">
+            <span class="rp-item-tag">Fallstudie</span>
+            <h3 class="rp-item-h">Vom Geschäftskonto zum eigenen System</h3>
+            <p class="rp-item-p">Wie ein Unternehmer in acht Wochen aus Rücklagen ohne Aufgabe einen schriftlichen Plan gemacht hat&nbsp;– in fünf Schritten.</p>
+          </div>
+        </article>
+      </div>
+
+      <!-- Die drei Kennzahlen von der Titelseite des Reports. -->
+      <div class="rp-stats fade">
+        <div class="rp-stat"><strong>16,3&nbsp;% p.&nbsp;a.</strong><span>Rendite im Backtest 1987–2026*</span></div>
+        <div class="rp-stat"><strong>38 von 40</strong><span>Jahren im Plus*</span></div>
+        <div class="rp-stat"><strong>Unter 30&nbsp;Minuten</strong><span>Aufwand pro Woche</span></div>
+      </div>
+      <p class="rp-note">*&nbsp;Backtest des regelbasierten Modellportfolios von Januar 1987 bis Oktober 2026: eine Simulation auf Basis historischer Kursdaten, keine Ergebnisse echter Depots. Frühere und simulierte Wertentwicklungen sind kein verlässlicher Indikator für künftige Ergebnisse.</p>
+
+      <div class="lp-midcta fade">
+        <a href="#anfrage" class="btn-p lp-cta">
+          <span class="btn-text-wrap">
+            <span class="btn-text btn-text-a">Report kostenlos freischalten</span>
+            <span class="btn-text btn-text-b">Report kostenlos freischalten</span>
+          </span>
+          <svg class="lp-cta-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+        </a>
+      </div>
+    </div>
+    </div>
+  </section>
+
+  <!-- ── ABSCHLUSS ── -->
+  <section class="page-sec" id="abschluss">
+    <div class="panel panel--cream rp-final">
+    <div class="container">
+      <div class="fade">
+        <h2 class="rp-h2">Stillstand ist auch eine Entscheidung. <em>Nur eine, die du nie bewusst getroffen hast.</em></h2>
+        <p class="rp-final-p">Hol dir den Report und sieh dir an, was ein klarer Plan für dein Kapital verändert&nbsp;– kostenlos und in rund 15&nbsp;Minuten gelesen.</p>
+        <a href="#anfrage" class="btn-p lp-cta">
+          <span class="btn-text-wrap">
+            <span class="btn-text btn-text-a">Report kostenlos freischalten</span>
+            <span class="btn-text btn-text-b">Report kostenlos freischalten</span>
+          </span>
+          <svg class="lp-cta-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+        </a>
+      </div>
+    </div>
+    </div>
+  </section>
+
+</main>
+
+<!-- ── REDUZIERTER FOOTER ── -->
+<footer class="lp-footer">
+  <div class="container">
+    <p class="rp-risk">Wiesel Capital bietet Finanzbildung und Mentoring zu systematischen Anlagestrategien&nbsp;– keine Anlageberatung, Anlagevermittlung oder Vermögensverwaltung. Geldanlage ist mit Risiken bis zum vollständigen Verlust des eingesetzten Kapitals verbunden. Backtest-Ergebnisse sind Simulationen auf Basis historischer Kursdaten und kein verlässlicher Indikator für künftige Ergebnisse. <a href="risikohinweis">Vollständiger Risikohinweis</a></p>
+    <div class="lp-footer-inner">
+      <img src="logo-wiesel-capital-white.png" alt="Wiesel Capital" class="footer-logo-img" width="160" height="32" loading="lazy"/>
+      <p class="footer-copy">© 2026 Wiesel Capital GmbH. Alle Rechte vorbehalten.</p>
+      <div class="footer-links">
+        <a href="impressum">Impressum</a>
+        <a href="datenschutz">Datenschutz</a>
+        <a href="risikohinweis">Risikohinweis</a>
+        <a href="#cookie-einstellungen" data-consent-open>Cookie-Einstellungen</a>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<!-- ── CERT LIGHTBOX ── -->
+<div id="certLightbox" class="cert-lightbox" role="dialog" aria-modal="true" aria-label="Zertifikat" onclick="if(event.target===this)this.classList.remove('open')">
+  <button class="cert-lightbox-close" onclick="document.getElementById('certLightbox').classList.remove('open')" aria-label="Schließen">✕</button>
+  <img src="Fotos Webseite/20260321_162559.jpg" alt="Wertpapieranalyst Zertifikat – Frankfurt School of Finance & Management" loading="lazy"/>
+</div>
+
+<script src="js/report.js?v=1" defer></script>
+<script src="js/script.js?v=103" defer></script>
+
+</body>
+</html>

@@ -1,0 +1,442 @@
+/* ============================================================
+   WIESEL CAPITAL — Landingpage /report und /report-danke
+   ============================================================
+   Ergänzt css/style.css und css/erstgespraech.css. Kopfzeile,
+   dunkle Hero-Bühne, Häkchen (.lp-check), Buttons (.lp-cta),
+   Formularfelder (.qf-input, .qf-label) und Footer kommen von
+   dort; hier steht nur, was diese beiden Seiten zusätzlich
+   brauchen.
+
+   1. Hero-Karte: Report + Formular
+   2. „Nach diesem Report weißt du …“
+   3. „Was im Report steckt“
+   4. Abschluss und Footer-Hinweis
+   5. Danke-Seite
+   6. Responsive
+   ============================================================ */
+
+
+/* ── 1. HERO-KARTE ── */
+
+.rp-hero .lp-hero-h1 { font-size: clamp(32px, 4.5vw, 56px); }
+.rp-hero .lp-hero-head { margin-bottom: 44px; }
+
+.rp-card {
+  display: grid;
+  grid-template-columns: minmax(0, 1.14fr) minmax(0, 1fr);
+  align-items: stretch;
+  gap: 14px 34px;
+  max-width: 1080px;
+  margin: 0 auto;
+  padding: 14px;
+  background: #ffffff;
+  border: 1px solid rgba(184, 144, 42, .2);
+  border-radius: var(--radius-xl);
+  box-shadow: 0 30px 70px rgba(10, 18, 9, .16), 0 2px 0 rgba(201, 168, 76, .5) inset;
+}
+
+/* Der Report auf einer hellen, leicht warmen Fläche. */
+.rp-mock {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px 16px;
+  border-radius: calc(var(--radius-xl) - 10px);
+  background: radial-gradient(90% 80% at 50% 8%, #fbf8f1 0%, #ece3d1 100%);
+  overflow: hidden;
+}
+/* Etwas größer als die Fläche: Die hinteren Seiten dürfen am Rand leicht
+   angeschnitten sein, dafür ist das Titelblatt gut lesbar. */
+.rp-mock img {
+  flex: 0 0 auto;
+  width: 122%;
+  max-width: none;
+  height: auto;
+}
+
+.rp-form {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 20px 24px 20px 2px;
+  scroll-margin-top: 110px;
+  font-family: var(--fh);
+}
+.rp-form-h {
+  font-family: var(--fh);
+  font-size: 26px;
+  font-weight: 700;
+  letter-spacing: -.02em;
+  line-height: 1.2;
+  color: var(--text-h);
+}
+.rp-form-sub {
+  margin: 6px 0 20px;
+  font-family: var(--fh);
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--text-m);
+}
+.rp-field { margin-bottom: 14px; }
+.rp-form .qf-error { margin-top: 6px; }
+.rp-form-error { margin: 0 0 12px; }
+
+/* Für Menschen unsichtbares Feld (Schutz vor automatischen Einsendungen). */
+.rp-hp {
+  position: absolute;
+  left: -9999px;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+
+.rp-submit {
+  width: 100%;
+  justify-content: center;
+  margin-top: 6px;
+  padding: 19px 28px;
+  font-size: 15.5px;
+  box-shadow: 0 12px 30px rgba(184, 144, 42, .3);
+}
+.rp-submit[disabled] { opacity: .72; cursor: progress; }
+
+.rp-consent {
+  margin-top: 14px;
+  font-family: var(--fh);
+  font-size: 12px;
+  line-height: 1.55;
+  color: var(--text-m);
+}
+.rp-consent a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
+.rp-consent a:hover { color: var(--gold); }
+
+
+/* ── 2. NACH DEM REPORT ── */
+
+.rp-learn {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, .82fr);
+  align-items: center;
+  gap: 56px;
+  max-width: 1080px;
+  margin: 0 auto;
+}
+.rp-h2 {
+  font-family: var(--fh);
+  font-size: clamp(28px, 3.4vw, 42px);
+  font-weight: 700;
+  letter-spacing: -.02em;
+  line-height: 1.16;
+  color: var(--text-h);
+  margin-bottom: 26px;
+  text-wrap: balance;
+}
+.rp-h2 em {
+  font-style: normal;
+  background: var(--gold-text-gradient-cream);
+  background-clip: text;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+.rp-checks {
+  list-style: none;
+  display: grid;
+  gap: 16px;
+  margin-bottom: 34px;
+}
+.rp-checks li {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  font-family: var(--fh);
+  font-size: 16.5px;
+  line-height: 1.55;
+  color: var(--text-p);
+}
+.rp-checks strong { font-weight: 700; color: var(--text-h); }
+.rp-checks .lp-check { width: 26px; height: 26px; margin-top: 1px; }
+.rp-checks .lp-check svg { width: 13px; height: 13px; }
+
+.rp-learn-photo {
+  position: relative;
+  margin: 0;
+  aspect-ratio: 4 / 5;
+  border-radius: var(--radius-xl);
+  overflow: hidden;
+  background: #18271b;
+  box-shadow: 0 24px 60px rgba(24, 39, 27, .16);
+}
+.rp-learn-photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 30%;
+}
+.rp-learn-photo figcaption {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding: 70px 24px 20px;
+  background: linear-gradient(180deg, rgba(12, 23, 13, 0) 0%, rgba(12, 23, 13, .88) 78%);
+  font-family: var(--fh);
+  font-size: 13.5px;
+  line-height: 1.45;
+  color: rgba(255, 255, 255, .82);
+}
+.rp-learn-photo figcaption strong {
+  display: block;
+  margin-bottom: 2px;
+  font-size: 17px;
+  font-weight: 700;
+  color: #ffffff;
+}
+
+
+/* ── 3. WAS IM REPORT STECKT ── */
+
+.rp-items {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 22px;
+  max-width: 1080px;
+  margin: 0 auto;
+}
+.rp-item {
+  display: flex;
+  flex-direction: column;
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  background: rgba(255, 255, 255, .045);
+  border: 1px solid rgba(201, 168, 76, .22);
+}
+/* Zeigt den oberen Teil der Report-Seite, als läge sie halb im Rahmen. */
+.rp-item-media {
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  padding: 22px 26px 0;
+  background: radial-gradient(90% 100% at 50% 0%, rgba(201, 168, 76, .2) 0%, rgba(201, 168, 76, 0) 70%), #0e1b11;
+}
+.rp-item-media img {
+  width: 100%;
+  height: auto;
+  border-radius: 5px 5px 0 0;
+  box-shadow: 0 10px 34px rgba(0, 0, 0, .5);
+}
+.rp-item-body {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  padding: 22px 24px 26px;
+}
+.rp-item-tag {
+  font-family: var(--fh);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: .16em;
+  text-transform: uppercase;
+  color: var(--gl);
+}
+.rp-item-h {
+  font-family: var(--fh);
+  font-size: 19px;
+  font-weight: 700;
+  letter-spacing: -.01em;
+  line-height: 1.3;
+  color: var(--cream);
+}
+.rp-item-p {
+  font-family: var(--fh);
+  font-size: 14.5px;
+  line-height: 1.65;
+  color: var(--tl);
+}
+
+.rp-stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  max-width: 900px;
+  margin: 44px auto 0;
+  border: 1px solid rgba(201, 168, 76, .26);
+  border-radius: var(--radius-lg);
+}
+.rp-stat {
+  padding: 24px 18px;
+  text-align: center;
+  border-left: 1px solid rgba(201, 168, 76, .18);
+}
+.rp-stat:first-child { border-left: none; }
+.rp-stat strong {
+  display: block;
+  margin-bottom: 4px;
+  font-family: var(--fh);
+  font-size: clamp(23px, 2.5vw, 31px);
+  font-weight: 800;
+  letter-spacing: -.02em;
+  line-height: 1.2;
+  background: var(--gold-text-gradient);
+  background-clip: text;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+.rp-stat span {
+  font-family: var(--fh);
+  font-size: 13.5px;
+  line-height: 1.4;
+  color: var(--tl);
+}
+.rp-note {
+  max-width: 760px;
+  margin: 18px auto 0;
+  font-family: var(--fh);
+  font-size: 12.5px;
+  line-height: 1.6;
+  color: rgba(206, 197, 173, .72);
+  text-align: center;
+}
+.rp-inside .lp-midcta { margin-top: 40px; }
+
+
+/* ── 4. ABSCHLUSS UND FOOTER-HINWEIS ── */
+
+.rp-final { text-align: center; }
+.rp-final .rp-h2 { max-width: 900px; margin: 0 auto 18px; }
+.rp-final .rp-h2 em { display: block; }
+.rp-final-p {
+  max-width: 560px;
+  margin: 0 auto 30px;
+  font-family: var(--fh);
+  font-size: 16px;
+  line-height: 1.7;
+  color: var(--text-p);
+}
+
+.rp-risk {
+  max-width: 940px;
+  margin: 0 0 28px;
+  padding-bottom: 26px;
+  border-bottom: 1px solid rgba(201, 168, 76, .14);
+  font-family: var(--fh);
+  font-size: 12px;
+  line-height: 1.65;
+  color: rgba(206, 197, 173, .66);
+}
+.rp-risk a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
+.rp-risk a:hover { color: var(--gl); }
+
+
+/* ── 5. DANKE-SEITE ── */
+
+.rp-danke .lp-hero-head { margin-bottom: 52px; }
+.rp-open { margin-top: 32px; }
+.rp-open .lp-cta { box-shadow: 0 14px 34px rgba(184, 144, 42, .34); }
+.rp-open-note {
+  margin-top: 14px;
+  font-family: var(--fh);
+  font-size: 13px;
+  color: rgba(255, 255, 255, .62);
+}
+
+.rp-next { grid-template-columns: minmax(0, .92fr) minmax(0, 1fr); max-width: 1000px; }
+.rp-next .rp-mock { text-decoration: none; }
+.rp-next-body {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-start;
+  padding: 22px 24px 22px 2px;
+}
+.rp-next-body .eyebrow { margin-bottom: 10px; }
+.rp-steps {
+  list-style: none;
+  counter-reset: schritt;
+  display: grid;
+  gap: 16px;
+  margin: 22px 0 28px;
+}
+.rp-steps li {
+  counter-increment: schritt;
+  position: relative;
+  padding-left: 44px;
+  font-family: var(--fh);
+  font-size: 15px;
+  line-height: 1.55;
+  color: var(--text-p);
+}
+.rp-steps li::before {
+  content: counter(schritt);
+  position: absolute;
+  left: 0;
+  top: 1px;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: linear-gradient(135deg, #c9a84c, #a8832a);
+  font-size: 13.5px;
+  font-weight: 700;
+  color: #ffffff;
+}
+.rp-steps strong {
+  display: block;
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--text-h);
+}
+
+
+/* ── 6. RESPONSIVE ── */
+
+@media (max-width: 1024px) {
+  .rp-card { gap: 14px 26px; }
+  .rp-form, .rp-next-body { padding-right: 16px; }
+  .rp-learn { gap: 40px; }
+}
+
+@media (max-width: 900px) {
+  /* Karte untereinander: erst der Report, dann das Formular. Die dunkle
+     Bühne endet dann ungefähr dort, wo das Formular beginnt. */
+  .rp-card { grid-template-columns: minmax(0, 1fr); max-width: 560px; padding: 12px; }
+  .rp-mock { padding: 14px 12px; }
+  .rp-mock img { width: 100%; max-width: 420px; }
+  .rp-form, .rp-next-body { padding: 14px 12px 12px; }
+  .rp-hero .lp-hero-stage { height: calc(100% - 560px); }
+  .rp-danke .lp-hero-stage { height: calc(100% - 470px); }
+
+  .rp-learn { grid-template-columns: minmax(0, 1fr); gap: 36px; max-width: 620px; }
+  .rp-learn-photo { aspect-ratio: 16 / 11; }
+
+  .rp-items { grid-template-columns: minmax(0, 1fr); max-width: 520px; gap: 18px; }
+  .rp-item-media { aspect-ratio: 16 / 10; }
+}
+
+@media (max-width: 768px) {
+  .rp-hero .lp-hero-head { margin-bottom: 28px; }
+  .rp-form { scroll-margin-top: 84px; }
+  .rp-form-h { font-size: 23px; }
+  .rp-form-sub { margin-bottom: 16px; }
+  .rp-hero .lp-hero-stage { height: calc(100% - 580px); }
+  .rp-danke .lp-hero-head { margin-bottom: 36px; }
+  .rp-danke .lp-hero-stage { height: calc(100% - 500px); }
+  .rp-open { margin-top: 26px; }
+  .rp-open .lp-cta { width: 100%; justify-content: center; }
+
+  .rp-h2 { margin-bottom: 22px; }
+  .rp-checks { gap: 14px; margin-bottom: 28px; }
+  .rp-checks li { font-size: 16px; }
+  .rp-learn-body .lp-cta,
+  .rp-final .lp-cta,
+  .rp-inside .lp-midcta .lp-cta { width: 100%; justify-content: center; }
+
+  .rp-stats { grid-template-columns: minmax(0, 1fr); margin-top: 32px; }
+  .rp-stat { padding: 18px 16px; border-left: none; border-top: 1px solid rgba(201, 168, 76, .18); }
+  .rp-stat:first-child { border-top: none; }
+  .rp-note { text-align: left; }
+  .rp-risk { margin-bottom: 22px; padding-bottom: 22px; }
+}
+
+@media (max-width: 420px) {
+  .rp-mock { padding: 14px 6px; }
+  .rp-form, .rp-next-body { padding: 12px 8px 10px; }
+}

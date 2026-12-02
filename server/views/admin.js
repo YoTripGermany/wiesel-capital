@@ -90,7 +90,7 @@ export function postState(post) {
   return { key: 'live', label: 'Veröffentlicht' };
 }
 
-export function dashboardPage({ posts }) {
+export function dashboardPage({ posts, leadCount = 0 }) {
   const states = posts.map(postState);
   const count = key => states.filter(s => s.key === key).length;
   const summary = posts.length === 0 ? 'Noch keine Artikel' : [
@@ -127,7 +127,7 @@ export function dashboardPage({ posts }) {
     bodyClass: 'adm-page-list',
     body: `${topbar({
       left: BRAND,
-      right: `<a class="adm-top-link" href="/blog" target="_blank" rel="noopener">Blog ansehen</a><button class="adm-top-link" type="button" id="logoutBtn">Abmelden</button>`,
+      right: `<a class="adm-top-link" href="/admin/anfragen">Report-Anfragen${leadCount ? ` (${leadCount})` : ''}</a><a class="adm-top-link" href="/blog" target="_blank" rel="noopener">Blog ansehen</a><button class="adm-top-link" type="button" id="logoutBtn">Abmelden</button>`,
     })}
 <main class="adm-main">
   <div class="adm-head">
@@ -306,6 +306,49 @@ export function editorPage({ post, categories }) {
     </div>
   </form>
 </dialog>`,
+  });
+}
+
+
+/* ── Report-Anfragen (Landingpage /report) ── */
+
+export function leadsPage({ leads, hubspotConnected }) {
+  const rows = leads.map(lead => `
+        <tr>
+          <td data-label="Datum">${esc(dateTime.format(new Date(lead.created_at)))} Uhr</td>
+          <td data-label="Vorname">${esc(lead.first_name)}</td>
+          <td data-label="E-Mail"><a class="adm-link" href="mailto:${esc(lead.email)}">${esc(lead.email)}</a></td>
+          <td data-label="Telefon"><a class="adm-link" href="tel:${esc(lead.phone.replace(/[^+0-9]/g, ''))}">${esc(lead.phone)}</a></td>
+          <td data-label="Quelle">${lead.source ? esc(lead.source) : '<span class="adm-muted">direkt</span>'}</td>
+          <td class="adm-table-actions"><button class="adm-link adm-link--danger" type="button" data-delete-lead="${lead.id}" data-title="${esc(lead.first_name)} (${esc(lead.email)})">Löschen</button></td>
+        </tr>`).join('');
+
+  return shell({
+    title: 'Report-Anfragen',
+    bodyClass: 'adm-page-list',
+    body: `${topbar({
+      left: `<a class="adm-back" href="/admin"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg><span>Artikel</span></a>`,
+      right: `<a class="adm-top-link" href="/report" target="_blank" rel="noopener">Landingpage ansehen</a><button class="adm-top-link" type="button" id="logoutBtn">Abmelden</button>`,
+    })}
+<main class="adm-main adm-main--wide">
+  <div class="adm-head">
+    <div>
+      <h1>Report-Anfragen</h1>
+      <p class="adm-head-sub">${leads.length === 0 ? 'Noch keine Anfragen' : `${leads.length} ${leads.length === 1 ? 'Anfrage' : 'Anfragen'} über die Landingpage /report`} · ${hubspotConnected ? 'werden zusätzlich an HubSpot übermittelt' : 'HubSpot ist noch nicht verbunden'}</p>
+    </div>
+    ${leads.length ? `<a class="adm-btn adm-btn--primary" href="/admin/anfragen.csv">Als Tabelle herunterladen</a>` : ''}
+  </div>
+  ${leads.length ? `<div class="adm-table-wrap"><table class="adm-table">
+      <thead><tr><th>Datum</th><th>Vorname</th><th>E-Mail</th><th>Telefon</th><th>Quelle</th><th></th></tr></thead>
+      <tbody>${rows}
+      </tbody>
+    </table></div>` : `
+  <div class="adm-empty">
+    <h2>Noch keine Anfragen</h2>
+    <p>Sobald jemand auf der Landingpage den Report freischaltet, erscheint die Anfrage hier — mit Vorname, E-Mail und Telefonnummer.</p>
+    <a class="adm-btn adm-btn--primary" href="/report" target="_blank" rel="noopener">Landingpage ansehen</a>
+  </div>`}
+</main>`,
   });
 }
 

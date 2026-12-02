@@ -12,6 +12,12 @@
                      https://wiesel-capital.com) — für Canonical-
                      Links, Open Graph und die Sitemap.
      PORT            Setzt Railway automatisch.
+     HUBSPOT_REPORT_FORM_GUID
+                     Optional: ID eines HubSpot-Formulars mit den
+                     Feldern Vorname, E-Mail, Telefon. Ist sie gesetzt,
+                     gehen Report-Anfragen (/report) zusätzlich an
+                     HubSpot. Gespeichert werden sie immer in der
+                     eigenen Datenbank.
    ============================================================ */
 
 import path from 'node:path';
@@ -28,6 +34,10 @@ export const PORT = Number(process.env.PORT) || 8080;
 export const DATABASE_URL = process.env.DATABASE_URL || '';
 export const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || '';
 export const SITE_URL = (process.env.SITE_URL || 'https://wiesel-capital.com').replace(/\/+$/, '');
+
+/* HubSpot: Portal-ID wie im Tracking-Embed und in js/erstgespraech.js. */
+export const HUBSPOT_PORTAL_ID = process.env.HUBSPOT_PORTAL_ID || '149183646';
+export const HUBSPOT_REPORT_FORM_GUID = (process.env.HUBSPOT_REPORT_FORM_GUID || '').trim();
 
 export const POSTS_PER_PAGE = 9;
 export const DEFAULT_AUTHOR = 'Finn Wiesel';

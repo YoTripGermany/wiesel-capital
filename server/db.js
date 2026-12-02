@@ -51,6 +51,19 @@ const SCHEMA = `
     key    TEXT PRIMARY KEY,
     value  TEXT NOT NULL
   );
+
+  /* Anfragen über die Landingpage /report (Report für Unternehmer). */
+  CREATE TABLE IF NOT EXISTS report_leads (
+    id            SERIAL PRIMARY KEY,
+    first_name    TEXT NOT NULL,
+    email         TEXT NOT NULL,
+    phone         TEXT NOT NULL DEFAULT '',
+    source        TEXT NOT NULL DEFAULT '',
+    consent_text  TEXT NOT NULL DEFAULT '',
+    hubspot_sent  BOOLEAN NOT NULL DEFAULT false,
+    created_at    TIMESTAMPTZ NOT NULL DEFAULT now()
+  );
+  CREATE INDEX IF NOT EXISTS report_leads_created_idx ON report_leads (created_at DESC);
 `;
 
 /** Verbindet, legt die Tabellen an und wiederholt den Versuch bei Fehlern alle 15 Sekunden. */
@@ -220,4 +233,39 @@ export async function saveImage({ id, mime, data }) {
 export async function getImage(id) {
   const { rows } = await q(`SELECT mime, data FROM blog_images WHERE id = $1`, [id]);
   return rows[0] || null;
+}
+
+
+/* ── Report-Anfragen ── */
+
+export async function createLead({ firstName, email, phone, source, consentText }) {
+  const { rows } = await q(
+    `INSERT INTO report_leads (first_name, email, phone, source, consent_text)
+     VALUES ($1, $2, $3, $4, $5) RETURNING id`,
+    [firstName, email, phone, source, consentText],
+  );
+  return rows[0].id;
+}
+
+export async function markLeadSent(id) {
+  await q(`UPDATE report_leads SET hubspot_sent = true WHERE id = $1`, [id]);
+}
+
+export async function listLeads(limit = 1000) {
+  const { rows } = await q(
+    `SELECT id, first_name, email, phone, source, hubspot_sent, created_at
+     FROM report_leads ORDER BY created_at DESC, id DESC LIMIT $1`,
+    [limit],
+  );
+  return rows;
+}
+
+export async function countLeads() {
+  const { rows } = await q(`SELECT count(*)::int AS n FROM report_leads`);
+  return rows[0].n;
+}
+
+export async function deleteLead(id) {
+  const { rowCount } = await q(`DELETE FROM report_leads WHERE id = $1`, [id]);
+  return rowCount > 0;
 }
