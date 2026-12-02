@@ -115,7 +115,7 @@
         vorname: felder.vorname.value.trim(),
         email: felder.email.value.trim(),
         telefon: felder.telefon.value.trim(),
-        firma_website: form.elements.firma_website.value,
+        nachricht: form.elements.nachricht.value,
         quelle: form.elements.quelle.value
       };
 

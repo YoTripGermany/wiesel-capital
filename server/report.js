@@ -80,11 +80,16 @@ function readLead(body) {
   };
 }
 
-/* Ein unsichtbares Feld, das Menschen leer lassen, und Links im Namen: beides
-   deutet auf ein Skript hin. Solche Einsendungen werden wortlos verworfen. */
-function looksAutomated(body) {
-  return Boolean(cleanLine(body.firma_website, 200)) || /https?:|www\./i.test(String(body.vorname ?? ''));
-}
+/* Zwei Hinweise auf ein Skript statt eines Menschen:
+
+   - Ein Link im Vornamen. Das tippt niemand — solche Einsendungen werden
+     wortlos verworfen.
+   - Das unsichtbare Feld "nachricht" ist ausgefüllt. Das ist fast immer ein
+     Skript, aber nicht sicher (Ausfüllhilfen im Browser). Damit nie eine echte
+     Anfrage verloren geht, wird sie trotzdem gespeichert — gekennzeichnet mit
+     "Spam-Verdacht" und ohne Weitergabe an HubSpot. */
+const isLinkSpam = body => /https?:|www\./i.test(String(body.vorname ?? ''));
+const hiddenFieldFilled = body => Boolean(cleanLine(body.nachricht, 200));
 
 
 /* ── HubSpot (optional) ── */
@@ -133,10 +138,12 @@ reportRouter.post('/api/report-anfrage', parsers, async (req, res) => {
     ? res.status(status).json({ error, ...(field ? { feld: field } : {}) })
     : res.redirect(303, '/report#anfrage'));
 
-  if (looksAutomated(body)) return ok();
+  if (isLinkSpam(body)) return ok();
 
   const { lead, error, field } = readLead(body);
   if (error) return fail(422, error, field);
+  const suspicious = hiddenFieldFilled(body);
+  if (suspicious) lead.source = ['Spam-Verdacht', lead.source].filter(Boolean).join(' · ').slice(0, 200);
 
   if (tooMany(req.ip)) return fail(429, 'Das waren zu viele Anfragen in kurzer Zeit. Bitte versuche es später noch einmal.');
   if (!db.dbReady()) {
@@ -149,7 +156,7 @@ reportRouter.post('/api/report-anfrage', parsers, async (req, res) => {
   ok();
 
   // Erst nach der Antwort: Der Besucher wartet nicht auf HubSpot.
-  if (HUBSPOT_REPORT_FORM_GUID) {
+  if (HUBSPOT_REPORT_FORM_GUID && !suspicious) {
     sendToHubspot(lead, cookie(req, 'hubspotutk'))
       .then(() => db.markLeadSent(id))
       .catch(err => console.error(`[report] Anfrage ${id} nicht an HubSpot übermittelt:`, err.message));

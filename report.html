@@ -122,10 +122,13 @@
             <input class="qf-input" id="rp-telefon" name="telefon" type="tel" autocomplete="tel" inputmode="tel" maxlength="40" required/>
           </div>
 
-          <!-- Für Menschen unsichtbar; Skripte, die jedes Feld ausfüllen, verraten sich hier. -->
+          <!-- Für Menschen unsichtbar; Skripte, die jedes Feld ausfüllen, verraten sich hier.
+               Bewusst ein Freitextfeld: Namen wie „Website“ oder „Firma“ füllt das
+               automatische Ausfüllen mancher Browser mit aus — dann sähe ein echter
+               Interessent wie ein Skript aus. -->
           <div class="rp-hp" aria-hidden="true">
-            <label for="rp-firma-website">Website</label>
-            <input id="rp-firma-website" name="firma_website" type="text" tabindex="-1" autocomplete="off"/>
+            <label for="rp-nachricht">Nachricht (bitte leer lassen)</label>
+            <textarea id="rp-nachricht" name="nachricht" rows="2" tabindex="-1" autocomplete="off"></textarea>
           </div>
           <input type="hidden" name="quelle" value=""/>
 
@@ -334,7 +337,7 @@
   <img src="Fotos Webseite/20260321_162559.jpg" alt="Wertpapieranalyst Zertifikat – Frankfurt School of Finance & Management" loading="lazy"/>
 </div>
 
-<script src="js/report.js?v=1" defer></script>
+<script src="js/report.js?v=2" defer></script>
 <script src="js/script.js?v=103" defer></script>
 
 </body>
