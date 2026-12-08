@@ -1,7 +1,8 @@
 /* ============================================================
    WIESEL CAPITAL — Datenbank (Postgres)
    ============================================================
-   Hält die Blog-Artikel und die hochgeladenen Bilder.
+   Hält die Blog-Artikel, die hochgeladenen Bilder und die
+   Anfragen und Besucherzahlen der Report-Landingpages.
 
    Wichtig: Die Website darf nie ausfallen, nur weil die Datenbank
    fehlt oder gerade nicht erreichbar ist. Deshalb startet der
@@ -52,7 +53,11 @@ const SCHEMA = `
     value  TEXT NOT NULL
   );
 
-  /* Anfragen über die Landingpage /report (Report für Unternehmer). */
+  /* Anfragen über die Landingpages /report, /report-1 … /report-6.
+     status:  offen       Bestätigungs-E-Mail verschickt, noch nicht bestätigt
+              bestaetigt  E-Mail-Adresse bestätigt (Double-Opt-in)
+              direkt      ohne Bestätigung freigeschaltet (E-Mail-Versand war nicht eingerichtet)
+              verfallen   nie bestätigt — persönliche Angaben nach 30 Tagen entfernt */
   CREATE TABLE IF NOT EXISTS report_leads (
     id            SERIAL PRIMARY KEY,
     first_name    TEXT NOT NULL,
@@ -64,6 +69,32 @@ const SCHEMA = `
     created_at    TIMESTAMPTZ NOT NULL DEFAULT now()
   );
   CREATE INDEX IF NOT EXISTS report_leads_created_idx ON report_leads (created_at DESC);
+  ALTER TABLE report_leads
+    ADD COLUMN IF NOT EXISTS last_name     TEXT NOT NULL DEFAULT '',
+    ADD COLUMN IF NOT EXISTS variant       TEXT NOT NULL DEFAULT '',
+    ADD COLUMN IF NOT EXISTS status        TEXT NOT NULL DEFAULT 'direkt',
+    ADD COLUMN IF NOT EXISTS token         TEXT,
+    ADD COLUMN IF NOT EXISTS suspicious    BOOLEAN NOT NULL DEFAULT false,
+    ADD COLUMN IF NOT EXISTS request_ip    TEXT NOT NULL DEFAULT '',
+    ADD COLUMN IF NOT EXISTS confirmed_at  TIMESTAMPTZ,
+    ADD COLUMN IF NOT EXISTS confirm_ip    TEXT NOT NULL DEFAULT '',
+    ADD COLUMN IF NOT EXISTS mail_sent_at  TIMESTAMPTZ,
+    ADD COLUMN IF NOT EXISTS mail_count    INTEGER NOT NULL DEFAULT 0,
+    ADD COLUMN IF NOT EXISTS opened_at     TIMESTAMPTZ;
+  CREATE UNIQUE INDEX IF NOT EXISTS report_leads_token_idx ON report_leads (token) WHERE token IS NOT NULL;
+  CREATE INDEX IF NOT EXISTS report_leads_email_idx ON report_leads (email);
+
+  /* Besucher der Report-Seiten, je Tag und Seite einmal gezählt. Die Spalte visitor ist
+     ein Kurzwert, der sich täglich ändert und aus dem sich weder Adresse noch
+     Gerät zurückrechnen lassen (siehe server/report.js). */
+  CREATE TABLE IF NOT EXISTS report_visits (
+    day      DATE NOT NULL,
+    variant  TEXT NOT NULL DEFAULT '',
+    visitor  TEXT NOT NULL,
+    source   TEXT NOT NULL DEFAULT '',
+    views    INTEGER NOT NULL DEFAULT 1,
+    PRIMARY KEY (day, variant, visitor)
+  );
 `;
 
 /** Verbindet, legt die Tabellen an und wiederholt den Versuch bei Fehlern alle 15 Sekunden. */
@@ -238,13 +269,59 @@ export async function getImage(id) {
 
 /* ── Report-Anfragen ── */
 
-export async function createLead({ firstName, email, phone, source, consentText }) {
+export async function createLead({ firstName, lastName, email, phone, source, variant, consentText, status, token, suspicious, ip }) {
   const { rows } = await q(
-    `INSERT INTO report_leads (first_name, email, phone, source, consent_text)
-     VALUES ($1, $2, $3, $4, $5) RETURNING id`,
-    [firstName, email, phone, source, consentText],
+    `INSERT INTO report_leads (first_name, last_name, email, phone, source, variant, consent_text, status, token, suspicious, request_ip)
+     VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11) RETURNING *`,
+    [firstName, lastName, email, phone, source, variant, consentText, status, token, suspicious, ip],
   );
-  return rows[0].id;
+  return rows[0];
+}
+
+/** Die jüngste Anfrage zu einer E-Mail-Adresse — eine bestätigte geht vor. */
+export async function findLeadByEmail(email) {
+  const { rows } = await q(
+    `SELECT * FROM report_leads WHERE email = $1 AND status <> 'verfallen'
+     ORDER BY (status = 'bestaetigt') DESC, created_at DESC, id DESC LIMIT 1`,
+    [email],
+  );
+  return rows[0] || null;
+}
+
+export async function findLeadByToken(token) {
+  const { rows } = await q(`SELECT * FROM report_leads WHERE token = $1`, [token]);
+  return rows[0] || null;
+}
+
+/** Dieselbe Person fragt noch einmal an: Angaben und Einwilligung auf den neuen Stand bringen. */
+export async function refreshLead(id, { firstName, lastName, phone, consentText, status, token, ip }) {
+  // Der Schlüssel bleibt, damit der Link aus einer früheren E-Mail weiter gilt; ältere Anfragen ohne Schlüssel bekommen einen.
+  const { rows } = await q(
+    `UPDATE report_leads
+     SET first_name = $2, last_name = $3, phone = $4, consent_text = $5, status = $6, request_ip = $7,
+         token = COALESCE(token, $8)
+     WHERE id = $1 RETURNING *`,
+    [id, firstName, lastName, phone, consentText, status, ip, token],
+  );
+  return rows[0] || null;
+}
+
+/** Bestätigt eine offene Anfrage. Liefert sie nur beim ersten Mal zurück, danach null. */
+export async function confirmLead(id, ip) {
+  const { rows } = await q(
+    `UPDATE report_leads SET status = 'bestaetigt', confirmed_at = now(), confirm_ip = $2
+     WHERE id = $1 AND status = 'offen' RETURNING *`,
+    [id, ip],
+  );
+  return rows[0] || null;
+}
+
+export async function noteMailSent(id) {
+  await q(`UPDATE report_leads SET mail_sent_at = now(), mail_count = mail_count + 1 WHERE id = $1`, [id]);
+}
+
+export async function noteReportOpened(id) {
+  await q(`UPDATE report_leads SET opened_at = COALESCE(opened_at, now()) WHERE id = $1`, [id]);
 }
 
 export async function markLeadSent(id) {
@@ -253,19 +330,74 @@ export async function markLeadSent(id) {
 
 export async function listLeads(limit = 1000) {
   const { rows } = await q(
-    `SELECT id, first_name, email, phone, source, hubspot_sent, created_at
-     FROM report_leads ORDER BY created_at DESC, id DESC LIMIT $1`,
+    `SELECT id, first_name, last_name, email, phone, source, variant, status, suspicious, consent_text,
+            hubspot_sent, created_at, confirmed_at, mail_sent_at, opened_at
+     FROM report_leads WHERE status <> 'verfallen' ORDER BY created_at DESC, id DESC LIMIT $1`,
     [limit],
   );
   return rows;
 }
 
 export async function countLeads() {
-  const { rows } = await q(`SELECT count(*)::int AS n FROM report_leads`);
+  const { rows } = await q(`SELECT count(*)::int AS n FROM report_leads WHERE status <> 'verfallen'`);
   return rows[0].n;
 }
 
 export async function deleteLead(id) {
   const { rowCount } = await q(`DELETE FROM report_leads WHERE id = $1`, [id]);
   return rowCount > 0;
+}
+
+/** Nie bestätigte Anfragen: persönliche Angaben nach `days` Tagen entfernen.
+    Die Zeile bleibt ohne sie stehen, damit die Auswertung der Seiten stimmt. */
+export async function expireUnconfirmedLeads(days) {
+  const { rowCount } = await q(
+    `UPDATE report_leads
+     SET status = 'verfallen', first_name = '', last_name = '', email = '', phone = '',
+         request_ip = '', token = NULL
+     WHERE status = 'offen' AND created_at < now() - make_interval(days => $1)`,
+    [days],
+  );
+  return rowCount;
+}
+
+
+/* ── Besucher und Auswertung der Report-Seiten ── */
+
+export async function noteVisit({ day, variant, visitor, source }) {
+  await q(
+    `INSERT INTO report_visits (day, variant, visitor, source) VALUES ($1, $2, $3, $4)
+     ON CONFLICT (day, variant, visitor) DO UPDATE SET views = report_visits.views + 1`,
+    [day, variant, visitor, source],
+  );
+}
+
+/** Besucher, Anfragen und Bestätigungen je Seite; `from`/`to` sind Tage (JJJJ-MM-TT) oder leer. */
+export async function reportStats({ from = null, to = null } = {}) {
+  const [visits, leads] = await Promise.all([
+    q(
+      `SELECT variant, count(*)::int AS visitors FROM report_visits
+       WHERE ($1::date IS NULL OR day >= $1::date) AND ($2::date IS NULL OR day <= $2::date)
+       GROUP BY variant`,
+      [from, to],
+    ),
+    q(
+      `SELECT variant,
+              count(*)::int AS leads,
+              count(*) FILTER (WHERE status = 'bestaetigt')::int AS confirmed,
+              count(*) FILTER (WHERE status = 'direkt')::int AS direct,
+              count(*) FILTER (WHERE opened_at IS NOT NULL)::int AS opened
+       FROM report_leads
+       WHERE NOT suspicious
+         AND ($1::date IS NULL OR (created_at AT TIME ZONE 'Europe/Berlin')::date >= $1::date)
+         AND ($2::date IS NULL OR (created_at AT TIME ZONE 'Europe/Berlin')::date <= $2::date)
+       GROUP BY variant`,
+      [from, to],
+    ),
+  ]);
+  const stats = new Map();
+  const row = key => stats.get(key) || stats.set(key, { visitors: 0, leads: 0, confirmed: 0, direct: 0, opened: 0 }).get(key);
+  for (const v of visits.rows) row(v.variant).visitors = v.visitors;
+  for (const l of leads.rows) Object.assign(row(l.variant), { leads: l.leads, confirmed: l.confirmed, direct: l.direct, opened: l.opened });
+  return stats;
 }

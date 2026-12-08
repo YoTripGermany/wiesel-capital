@@ -9,7 +9,11 @@
 
   <!-- Kampagnenseite für den Report (Broschüre für Unternehmer). Wie
        /erstgespraech nicht im Index; `follow`, damit die Linkziele
-       (Impressum, Datenschutz, Risikohinweis) normal gecrawlt werden. -->
+       (Impressum, Datenschutz, Risikohinweis) normal gecrawlt werden.
+
+       Diese Datei ist zugleich die Vorlage für die sechs Testseiten
+       /report-1 … /report-6: server/report.js liefert sie aus und setzt
+       dabei Titelbild, Adresse und Kennung der jeweiligen Seite ein. -->
   <meta name="robots" content="noindex, follow"/>
   <link rel="canonical" href="https://wiesel-capital.com/report"/>
   <link rel="icon" type="image/png" href="Fotos Webseite/Gemini_Generated_Image_eu28dkeu28dkeu28.png"/>
@@ -31,7 +35,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;0,700;1,300;1,400&family=Jost:wght@200;300;400;500;600&family=Plus+Jakarta+Sans:ital,wght@0,400;0,500;0,600;0,700;0,800;1,600;1,700&display=swap" rel="stylesheet"/>
 
-  <link rel="preload" as="image" href="img/report/report-mockup.webp"/>
+  <link rel="preload" as="image" href="img/report/cover.jpg"/>
 
   <!-- Globales Design-System, dann die Bausteine der Landingpage
        /erstgespraech (Kopfzeile, Hero, Häkchen, Footer — sie werden hier
@@ -39,7 +43,7 @@
        braucht. -->
   <link rel="stylesheet" href="css/style.css?v=106"/>
   <link rel="stylesheet" href="css/erstgespraech.css?v=12"/>
-  <link rel="stylesheet" href="css/report.css?v=1"/>
+  <link rel="stylesheet" href="css/report.css?v=2"/>
 
   <!-- Ohne JavaScript bleiben .fade-Elemente sonst unsichtbar. -->
   <noscript>
@@ -89,29 +93,48 @@
 
       <div class="rp-card">
 
+        <!-- Der Report als Stapel: zwei Innenseiten, davor das Titelbild. Auf den
+             Testseiten /report-1 … /report-6 tauscht der Server das Titelbild. -->
         <div class="rp-mock">
-          <img src="img/report/report-mockup.webp" width="1200" height="900"
-               alt="Der Report „Vermögensaufbau und Sicherung für erfolgreiche Unternehmer“ von Wiesel Capital: Titelseite und zwei Innenseiten"/>
+          <div class="rp-stack">
+            <img class="rp-stack-page rp-stack-page--l" src="img/report/seite-09.jpg" width="580" height="820" alt=""/>
+            <img class="rp-stack-page rp-stack-page--r" src="img/report/seite-04.jpg" width="580" height="820" alt=""/>
+            <img class="rp-stack-cover" src="img/report/cover.jpg" width="800" height="1132"
+                 alt="Titelseite des Reports für Unternehmer von Wiesel Capital"/>
+          </div>
         </div>
 
         <!-- ══════════════════════════════════════════════════════════════
              FORMULAR
              Geht an /api/report-anfrage (server/report.js): Die Anfrage wird
-             gespeichert und ist unter /admin/anfragen zu sehen; danach führt
-             die Seite auf /report-danke. Funktioniert auch ohne JavaScript —
-             js/report.js ergänzt nur Prüfung und Fehlermeldungen.
+             gespeichert und ist unter /admin/anfragen zu sehen. Danach führt
+             die Seite auf /report-bestaetigen — der Interessent bestätigt
+             seine E-Mail-Adresse und bekommt den Report. Funktioniert auch
+             ohne JavaScript; js/report.js ergänzt Prüfung und Fehlermeldungen.
 
-             Der Einwilligungstext unten steht wortgleich in server/report.js
-             (CONSENT_TEXT) und wird mit jeder Anfrage gespeichert. Bei
-             Änderungen beide Stellen anpassen.
+             Der Einwilligungstext neben dem Kästchen steht wortgleich in
+             server/report.js (CONSENT_TEXT) und wird mit jeder Anfrage
+             gespeichert. Bei Änderungen beide Stellen anpassen.
+
+             <!- -doi- -> … und <!- -direkt- -> …: Der Server lässt je nach
+             Ablauf (mit oder ohne Bestätigungs-E-Mail) eine der beiden
+             Fassungen stehen.
              ══════════════════════════════════════════════════════════════ -->
         <form class="rp-form" id="anfrage" action="/api/report-anfrage" method="post" data-report-form>
           <h2 class="rp-form-h">Jetzt kostenlos lesen</h2>
-          <p class="rp-form-sub">20 Seiten · PDF · sofort verfügbar</p>
+          <p class="rp-form-sub"><!--doi-->20 Seiten · PDF · kostenlos per E-Mail<!--/doi--><!--direkt-->20 Seiten · PDF · sofort verfügbar<!--/direkt--></p>
 
-          <div class="rp-field">
-            <label class="qf-label" for="rp-vorname">Vorname</label>
-            <input class="qf-input" id="rp-vorname" name="vorname" type="text" autocomplete="given-name" maxlength="60" required/>
+          <p class="rp-form-note" role="status" data-report-hinweis hidden></p>
+
+          <div class="rp-row">
+            <div class="rp-field">
+              <label class="qf-label" for="rp-vorname">Vorname</label>
+              <input class="qf-input" id="rp-vorname" name="vorname" type="text" autocomplete="given-name" maxlength="60" required/>
+            </div>
+            <div class="rp-field">
+              <label class="qf-label" for="rp-nachname">Nachname</label>
+              <input class="qf-input" id="rp-nachname" name="nachname" type="text" autocomplete="family-name" maxlength="60" required/>
+            </div>
           </div>
           <div class="rp-field">
             <label class="qf-label" for="rp-email">E-Mail-Adresse</label>
@@ -131,18 +154,26 @@
             <textarea id="rp-nachricht" name="nachricht" rows="2" tabindex="-1" autocomplete="off"></textarea>
           </div>
           <input type="hidden" name="quelle" value=""/>
+          <!-- Kennung der Testseite (1–6); leer auf /report. Setzt der Server. -->
+          <input type="hidden" name="variante" value=""/>
+
+          <!-- Einwilligung: nicht vorangekreuzt, Pflicht. -->
+          <div class="rp-agree" data-report-agree>
+            <input type="checkbox" id="rp-einwilligung" name="einwilligung" value="ja" required/>
+            <label for="rp-einwilligung">Ja, ich möchte den Report erhalten. Ich willige ein, dass die Wiesel Capital GmbH mich per E-Mail und Telefon kontaktiert&nbsp;– zum Report und zu ihren Angeboten rund um Finanzbildung und Investoren-Mentoring. Meine Einwilligung kann ich jederzeit widerrufen, zum Beispiel per E-Mail an <!--email_off-->info@wiesel-capital.com<!--/email_off-->. <a href="datenschutz" target="_blank" rel="noopener">Datenschutzerklärung</a></label>
+          </div>
 
           <p class="qf-error rp-form-error" role="alert" data-report-error hidden></p>
 
           <button type="submit" class="btn-p lp-cta rp-submit">
             <span class="btn-text-wrap">
-              <span class="btn-text btn-text-a" data-report-label>Report kostenlos freischalten</span>
-              <span class="btn-text btn-text-b" data-report-label>Report kostenlos freischalten</span>
+              <span class="btn-text btn-text-a" data-report-label>Report kostenlos anfordern</span>
+              <span class="btn-text btn-text-b" data-report-label>Report kostenlos anfordern</span>
             </span>
             <svg class="lp-cta-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
           </button>
 
-          <p class="rp-consent">Mit dem Absenden willigst du ein, dass Wiesel Capital dich per E-Mail und Telefon zum Report und zum Investoren-Mentoring kontaktiert. Die Einwilligung kannst du jederzeit widerrufen. <a href="datenschutz">Datenschutzerklärung</a></p>
+          <!--doi--><p class="rp-consent">Du bekommst sofort eine E-Mail. Ein Klick auf den Link darin&nbsp;– und dein Report öffnet sich.</p><!--/doi-->
         </form>
 
       </div>
@@ -219,8 +250,8 @@
           </ul>
           <a href="#anfrage" class="btn-p lp-cta">
             <span class="btn-text-wrap">
-              <span class="btn-text btn-text-a">Report kostenlos freischalten</span>
-              <span class="btn-text btn-text-b">Report kostenlos freischalten</span>
+              <span class="btn-text btn-text-a">Report kostenlos anfordern</span>
+              <span class="btn-text btn-text-b">Report kostenlos anfordern</span>
             </span>
             <svg class="lp-cta-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
           </a>
@@ -283,8 +314,8 @@
       <div class="lp-midcta fade">
         <a href="#anfrage" class="btn-p lp-cta">
           <span class="btn-text-wrap">
-            <span class="btn-text btn-text-a">Report kostenlos freischalten</span>
-            <span class="btn-text btn-text-b">Report kostenlos freischalten</span>
+            <span class="btn-text btn-text-a">Report kostenlos anfordern</span>
+            <span class="btn-text btn-text-b">Report kostenlos anfordern</span>
           </span>
           <svg class="lp-cta-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
         </a>
@@ -302,8 +333,8 @@
         <p class="rp-final-p">Hol dir den Report und sieh dir an, was ein klarer Plan für dein Kapital verändert&nbsp;– kostenlos und in rund 15&nbsp;Minuten gelesen.</p>
         <a href="#anfrage" class="btn-p lp-cta">
           <span class="btn-text-wrap">
-            <span class="btn-text btn-text-a">Report kostenlos freischalten</span>
-            <span class="btn-text btn-text-b">Report kostenlos freischalten</span>
+            <span class="btn-text btn-text-a">Report kostenlos anfordern</span>
+            <span class="btn-text btn-text-b">Report kostenlos anfordern</span>
           </span>
           <svg class="lp-cta-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
         </a>
@@ -337,7 +368,7 @@
   <img src="Fotos Webseite/20260321_162559.jpg" alt="Wertpapieranalyst Zertifikat – Frankfurt School of Finance & Management" loading="lazy"/>
 </div>
 
-<script src="js/report.js?v=2" defer></script>
+<script src="js/report.js?v=3" defer></script>
 <script src="js/script.js?v=103" defer></script>
 
 </body>

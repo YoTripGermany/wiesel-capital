@@ -310,18 +310,86 @@ export function editorPage({ post, categories }) {
 }
 
 
-/* ── Report-Anfragen (Landingpage /report) ── */
+/* ── Report-Anfragen und Cover-Test ── */
 
-export function leadsPage({ leads, hubspotConnected }) {
-  const rows = leads.map(lead => `
+const LEAD_STATUS = {
+  bestaetigt: { label: 'bestätigt', cls: 'ok' },
+  offen: { label: 'wartet auf Bestätigung', cls: 'wait' },
+  direkt: { label: 'ohne Bestätigung', cls: 'plain' },
+};
+
+const number = new Intl.NumberFormat('de-DE');
+const rate = (part, whole) => (whole > 0 ? `${new Intl.NumberFormat('de-DE', { minimumFractionDigits: 1, maximumFractionDigits: 1 }).format((part / whole) * 100)} %` : '–');
+
+/** Tabelle "Cover-Test": je Seite Besucher, Anfragen und Bestätigungen. */
+function coverTable({ rows, from, to, mailReady }) {
+  const total = rows.reduce((sum, r) => ({
+    visitors: sum.visitors + r.visitors, leads: sum.leads + r.leads, confirmed: sum.confirmed + r.confirmed,
+  }), { visitors: 0, leads: 0, confirmed: 0 });
+  const line = (r, first) => `
+        <tr${r.variant?.key === '' ? ' class="adm-table-quiet"' : ''}>
+          <td data-label="Seite"><div class="adm-page-cell">${first}</div></td>
+          <td data-label="Besucher" class="adm-num">${number.format(r.visitors)}</td>
+          <td data-label="Anfragen" class="adm-num">${number.format(r.leads)}</td>
+          <td data-label="Anfragen je Besucher" class="adm-num">${rate(r.leads, r.visitors)}</td>
+          <td data-label="Bestätigt" class="adm-num">${number.format(r.confirmed)}</td>
+          <td data-label="Bestätigt je Besucher" class="adm-num">${rate(r.confirmed, r.visitors)}</td>
+        </tr>`;
+  const body = rows.map(r => line(r, r.variant.key
+    ? `<img class="adm-cover" src="/${esc(r.variant.cover)}" alt="" loading="lazy"/><span><strong>${esc(r.variant.label)}</strong><a class="adm-link" href="${esc(r.variant.path)}" target="_blank" rel="noopener">${esc(r.variant.path)}</a></span>`
+    : `<span class="adm-cover adm-cover--none"></span><span><strong>Ohne Zuordnung</strong><a class="adm-link" href="/report" target="_blank" rel="noopener">/report</a></span>`)).join('');
+
+  return `
+  <section class="adm-section">
+    <div class="adm-section-head">
+      <div>
+        <h2>Cover-Test</h2>
+        <p class="adm-head-sub">Jede Titelseite hat ihre eigene Seite. Gezählt wird jeder Besucher einmal pro Tag${mailReady ? '; „bestätigt“ heißt: E-Mail-Adresse per Link bestätigt' : ''}.</p>
+      </div>
+      <form class="adm-range" method="get" action="/admin/anfragen">
+        <label>von <input class="adm-input" type="date" name="von" value="${esc(from || '')}"/></label>
+        <label>bis <input class="adm-input" type="date" name="bis" value="${esc(to || '')}"/></label>
+        <button class="adm-btn adm-btn--line" type="submit">Anzeigen</button>
+        ${from || to ? '<a class="adm-link" href="/admin/anfragen">gesamter Zeitraum</a>' : ''}
+      </form>
+    </div>
+    <div class="adm-table-wrap"><table class="adm-table adm-table--stats">
+      <thead><tr><th>Seite</th><th class="adm-num">Besucher</th><th class="adm-num">Anfragen</th><th class="adm-num">je Besucher</th><th class="adm-num">Bestätigt</th><th class="adm-num">je Besucher</th></tr></thead>
+      <tbody>${body}
+      </tbody>
+      <tfoot>${line(total, '<span class="adm-cover adm-cover--none"></span><span><strong>Gesamt</strong></span>')}
+      </tfoot>
+    </table></div>
+  </section>`;
+}
+
+export function leadsPage({ leads, rows, from, to, hubspotConnected, mailReady }) {
+  const leadRows = leads.map(lead => {
+    const state = lead.suspicious ? { label: 'Spam-Verdacht', cls: 'warn' } : (LEAD_STATUS[lead.status] || { label: lead.status, cls: 'plain' });
+    const name = `${lead.first_name} ${lead.last_name}`.trim();
+    const cover = rows.find(r => r.variant.key === lead.variant)?.variant;
+    return `
         <tr>
           <td data-label="Datum">${esc(dateTime.format(new Date(lead.created_at)))} Uhr</td>
-          <td data-label="Vorname">${esc(lead.first_name)}</td>
+          <td data-label="Name">${esc(name)}</td>
           <td data-label="E-Mail"><a class="adm-link" href="mailto:${esc(lead.email)}">${esc(lead.email)}</a></td>
-          <td data-label="Telefon"><a class="adm-link" href="tel:${esc(lead.phone.replace(/[^+0-9]/g, ''))}">${esc(lead.phone)}</a></td>
+          <td data-label="Telefon"><a class="adm-link adm-nowrap" href="tel:${esc(lead.phone.replace(/[^+0-9]/g, ''))}">${esc(lead.phone)}</a></td>
+          <td data-label="Titelseite">${cover && cover.key ? `Cover ${esc(cover.key)}` : '<span class="adm-muted">–</span>'}</td>
+          <td data-label="Status"><span class="adm-pill adm-pill--${state.cls}">${esc(state.label)}</span></td>
           <td data-label="Quelle">${lead.source ? esc(lead.source) : '<span class="adm-muted">direkt</span>'}</td>
-          <td class="adm-table-actions"><button class="adm-link adm-link--danger" type="button" data-delete-lead="${lead.id}" data-title="${esc(lead.first_name)} (${esc(lead.email)})">Löschen</button></td>
-        </tr>`).join('');
+          <td data-label="HubSpot">${lead.hubspot_sent ? 'ja' : '<span class="adm-muted">nein</span>'}</td>
+          <td class="adm-table-actions"><button class="adm-link adm-link--danger" type="button" data-delete-lead="${lead.id}" data-title="${esc(name)} (${esc(lead.email)})">Löschen</button></td>
+        </tr>`;
+  }).join('');
+
+  const setup = [
+    mailReady
+      ? '<li class="is-on"><strong>E-Mail-Bestätigung aktiv.</strong> Den Report gibt es erst nach dem Klick auf den Link in der E-Mail.</li>'
+      : '<li class="is-off"><strong>E-Mail-Bestätigung ist aus.</strong> Der Versand ist noch nicht eingerichtet (BREVO_API_KEY, MAIL_FROM) — der Report öffnet sich direkt nach dem Formular.</li>',
+    hubspotConnected
+      ? `<li class="is-on"><strong>HubSpot verbunden.</strong> ${mailReady ? 'Bestätigte Anfragen' : 'Anfragen'} werden automatisch übergeben.</li>`
+      : '<li class="is-off"><strong>HubSpot ist noch nicht verbunden.</strong> Es fehlt die Formular-ID (HUBSPOT_REPORT_FORM_GUID) — die Anfragen stehen nur hier.</li>',
+  ].join('');
 
   return shell({
     title: 'Report-Anfragen',
@@ -334,20 +402,33 @@ export function leadsPage({ leads, hubspotConnected }) {
   <div class="adm-head">
     <div>
       <h1>Report-Anfragen</h1>
-      <p class="adm-head-sub">${leads.length === 0 ? 'Noch keine Anfragen' : `${leads.length} ${leads.length === 1 ? 'Anfrage' : 'Anfragen'} über die Landingpage /report`} · ${hubspotConnected ? 'werden zusätzlich an HubSpot übermittelt' : 'HubSpot ist noch nicht verbunden'}</p>
+      <p class="adm-head-sub">${leads.length === 0 ? 'Noch keine Anfragen' : `${leads.length} ${leads.length === 1 ? 'Anfrage' : 'Anfragen'}`} über die Report-Landingpages</p>
     </div>
     ${leads.length ? `<a class="adm-btn adm-btn--primary" href="/admin/anfragen.csv">Als Tabelle herunterladen</a>` : ''}
   </div>
+
+  <ul class="adm-setup">${setup}</ul>
+  ${mailReady ? `
+  <form class="adm-testmail" id="testMailForm">
+    <label for="testMailTo">Bestätigungs-E-Mail als Muster verschicken:</label>
+    <input class="adm-input" type="email" id="testMailTo" placeholder="deine@adresse.de" required/>
+    <button class="adm-btn adm-btn--line" type="submit">Senden</button>
+  </form>` : ''}
+${coverTable({ rows, from, to, mailReady })}
+
+  <section class="adm-section">
+    <div class="adm-section-head"><h2>Anfragen</h2></div>
   ${leads.length ? `<div class="adm-table-wrap"><table class="adm-table">
-      <thead><tr><th>Datum</th><th>Vorname</th><th>E-Mail</th><th>Telefon</th><th>Quelle</th><th></th></tr></thead>
-      <tbody>${rows}
+      <thead><tr><th>Datum</th><th>Name</th><th>E-Mail</th><th>Telefon</th><th>Titelseite</th><th>Status</th><th>Quelle</th><th>HubSpot</th><th></th></tr></thead>
+      <tbody>${leadRows}
       </tbody>
     </table></div>` : `
   <div class="adm-empty">
     <h2>Noch keine Anfragen</h2>
-    <p>Sobald jemand auf der Landingpage den Report freischaltet, erscheint die Anfrage hier — mit Vorname, E-Mail und Telefonnummer.</p>
+    <p>Sobald jemand auf einer der Landingpages den Report anfordert, erscheint die Anfrage hier — mit Name, E-Mail, Telefonnummer und der Titelseite, über die sie kam.</p>
     <a class="adm-btn adm-btn--primary" href="/report" target="_blank" rel="noopener">Landingpage ansehen</a>
   </div>`}
+  </section>
 </main>`,
   });
 }

@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+
+  <title>Fast geschafft: Bitte bestätige deine E-Mail-Adresse | Wiesel Capital</title>
+  <meta name="description" content="Bestätige deine E-Mail-Adresse, dann öffnet sich dein Report für Unternehmer von Wiesel Capital."/>
+
+  <!-- Zwischenseite nach dem Formular auf /report bzw. /report-1 … /report-6:
+       Der Interessent hat eine E-Mail mit Bestätigungslink bekommen. Erst der
+       Klick darauf öffnet den Report (Double-Opt-in, server/report.js).
+       Die Adresse trägt die Kennung der Testseite (?c=3), damit sich die
+       Seitenaufrufe je Titelbild auswerten lassen. -->
+  <meta name="robots" content="noindex, follow"/>
+  <link rel="canonical" href="https://wiesel-capital.com/report-bestaetigen"/>
+  <link rel="icon" type="image/png" href="Fotos Webseite/Gemini_Generated_Image_eu28dkeu28dkeu28.png"/>
+  <link rel="apple-touch-icon" href="Fotos Webseite/Gemini_Generated_Image_eu28dkeu28dkeu28.png"/>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;0,700;1,300;1,400&family=Jost:wght@200;300;400;500;600&family=Plus+Jakarta+Sans:ital,wght@0,400;0,500;0,600;0,700;0,800;1,600;1,700&display=swap" rel="stylesheet"/>
+
+  <link rel="stylesheet" href="css/style.css?v=106"/>
+  <link rel="stylesheet" href="css/erstgespraech.css?v=12"/>
+  <link rel="stylesheet" href="css/report.css?v=2"/>
+
+  <noscript>
+    <style>.fade { opacity: 1 !important; transform: none !important; }</style>
+  </noscript>
+
+  <!-- Cookie-Einwilligung: lädt Meta-Pixel, HubSpot-Tracking und
+       Contentsquare erst nach Zustimmung (siehe js/consent.js). -->
+  <script src="js/consent.js?v=1"></script>
+
+</head>
+<body class="page-erstgespraech page-report page-report-danke">
+
+<a href="#main" class="skip-link">Zum Inhalt springen</a>
+
+<nav id="nav">
+  <div class="nav-bg">
+    <div class="container">
+      <div class="nav-inner">
+        <a href="/" class="logo" aria-label="Zur Startseite von Wiesel Capital">
+          <img src="logo-wiesel-capital.png" alt="Wiesel Capital" class="logo-img" width="160" height="32"/>
+        </a>
+      </div>
+    </div>
+  </div>
+</nav>
+
+
+<main id="main">
+
+  <section class="lp-hero rp-hero rp-danke rp-inbox" id="start" data-report-inbox>
+    <span class="lp-hero-stage" aria-hidden="true"><span class="lp-hero-glow"></span></span>
+    <div class="container">
+
+      <div class="lp-hero-head">
+        <p class="lp-hero-eyebrow"><span class="lp-hero-dot" aria-hidden="true"></span>Noch ein Schritt</p>
+        <!-- js/report.js setzt Vorname und E-Mail-Adresse ein, wenn sie aus dem Formular bekannt sind. -->
+        <h1 class="lp-hero-h1"><span data-report-inbox-greeting>Fast geschafft!</span> <em>Schau jetzt in dein Postfach.</em></h1>
+        <p class="lp-hero-sub">Wir haben dir<span data-report-inbox-email></span> eine E-Mail geschickt. Ein Klick auf den Link darin&nbsp;– und dein Report öffnet sich.</p>
+      </div>
+
+      <div class="rp-card rp-inbox-card">
+        <ol class="rp-steps">
+          <li><strong>Postfach öffnen</strong>Die E-Mail kommt von Wiesel Capital. Betreff: „Bitte bestätige deine E-Mail-Adresse“.</li>
+          <li><strong>Link anklicken</strong>Mit „E-Mail bestätigen und Report öffnen“ bestätigst du, dass die Adresse dir gehört.</li>
+          <li><strong>Report lesen</strong>Der Report öffnet sich sofort&nbsp;– 20&nbsp;Seiten, rund 15&nbsp;Minuten Lesezeit.</li>
+        </ol>
+
+        <div class="rp-resend">
+          <p class="rp-resend-p"><strong>Nichts angekommen?</strong> Das dauert manchmal ein, zwei Minuten. Schau auch im Spam-Ordner nach.</p>
+          <div class="rp-resend-actions">
+            <button type="button" class="rp-resend-btn" data-report-resend hidden>E-Mail noch einmal schicken</button>
+            <a class="rp-resend-link" href="report" data-report-back>Andere Adresse eintragen</a>
+          </div>
+          <p class="rp-resend-status" role="status" data-report-resend-status hidden></p>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+</main>
+
+<footer class="lp-footer">
+  <div class="container">
+    <p class="rp-risk">Wiesel Capital bietet Finanzbildung und Mentoring zu systematischen Anlagestrategien&nbsp;– keine Anlageberatung, Anlagevermittlung oder Vermögensverwaltung. Geldanlage ist mit Risiken bis zum vollständigen Verlust des eingesetzten Kapitals verbunden. Backtest-Ergebnisse sind Simulationen auf Basis historischer Kursdaten und kein verlässlicher Indikator für künftige Ergebnisse. <a href="risikohinweis">Vollständiger Risikohinweis</a></p>
+    <div class="lp-footer-inner">
+      <img src="logo-wiesel-capital-white.png" alt="Wiesel Capital" class="footer-logo-img" width="160" height="32" loading="lazy"/>
+      <p class="footer-copy">© 2026 Wiesel Capital GmbH. Alle Rechte vorbehalten.</p>
+      <div class="footer-links">
+        <a href="impressum">Impressum</a>
+        <a href="datenschutz">Datenschutz</a>
+        <a href="risikohinweis">Risikohinweis</a>
+        <a href="#cookie-einstellungen" data-consent-open>Cookie-Einstellungen</a>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<script src="js/report.js?v=3" defer></script>
+<script src="js/script.js?v=103" defer></script>
+
+</body>
+</html>

@@ -7,7 +7,10 @@
   <title>Dein Report ist freigeschaltet | Wiesel Capital</title>
   <meta name="description" content="Dein Report für Unternehmer von Wiesel Capital steht bereit."/>
 
-  <!-- Zielseite nach dem Formular auf /report: hier wird der Report geöffnet. -->
+  <!-- Hier wird der Report geöffnet. Die Seite gibt es nur mit dem persönlichen
+       Schlüssel aus der Bestätigungs-E-Mail: server/report.js liefert sie aus
+       und setzt Vorname, Titelbild und den Link zum Report ein. Ohne Schlüssel
+       führt /report-danke zurück auf /report. -->
   <meta name="robots" content="noindex, follow"/>
   <link rel="canonical" href="https://wiesel-capital.com/report-danke"/>
   <link rel="icon" type="image/png" href="Fotos Webseite/Gemini_Generated_Image_eu28dkeu28dkeu28.png"/>
@@ -19,11 +22,26 @@
 
   <link rel="stylesheet" href="css/style.css?v=106"/>
   <link rel="stylesheet" href="css/erstgespraech.css?v=12"/>
-  <link rel="stylesheet" href="css/report.css?v=1"/>
+  <link rel="stylesheet" href="css/report.css?v=2"/>
 
   <noscript>
     <style>.fade { opacity: 1 !important; transform: none !important; }</style>
   </noscript>
+
+  <!-- Der persönliche Schlüssel (?t=…) soll nicht in der Adresszeile stehen
+       bleiben und nicht bei den Statistik-Diensten landen. Deshalb verschwindet
+       er hier, bevor irgendein anderes Skript läuft; der Browser kennt ihn
+       danach nur noch aus einem Cookie des Servers. „neu“ merkt sich, dass die
+       Adresse gerade eben bestätigt wurde (für js/report.js). -->
+  <script>
+    (function () {
+      try {
+        var q = new URLSearchParams(location.search);
+        if (q.get('neu')) window.wcReportNeu = true;
+        if (q.has('t') || q.has('neu')) history.replaceState(null, '', location.pathname);
+      } catch (e) { /* alte Browser: dann bleibt die Adresse, wie sie ist */ }
+    })();
+  </script>
 
   <!-- Cookie-Einwilligung: lädt Meta-Pixel, HubSpot-Tracking und
        Contentsquare erst nach Zustimmung (siehe js/consent.js). -->
@@ -49,18 +67,18 @@
 
 <main id="main">
 
-  <section class="lp-hero rp-hero rp-danke" id="start">
+  <section class="lp-hero rp-hero rp-danke" id="start" data-report-thanks>
     <span class="lp-hero-stage" aria-hidden="true"><span class="lp-hero-glow"></span></span>
     <div class="container">
 
       <div class="lp-hero-head">
         <p class="lp-hero-eyebrow"><span class="lp-hero-dot" aria-hidden="true"></span>Dein Report steht bereit</p>
-        <!-- js/report.js setzt hier den Vornamen ein, wenn er aus dem Formular bekannt ist. -->
+        <!-- Der Server setzt hier den Vornamen ein. -->
         <h1 class="lp-hero-h1"><span data-report-greeting>Danke!</span> <em>Dein Report ist freigeschaltet.</em></h1>
         <p class="lp-hero-sub">Öffne ihn direkt hier. Nimm dir rund 15&nbsp;Minuten dafür&nbsp;– am besten in Ruhe, ohne Tagesgeschäft im Hintergrund.</p>
 
         <div class="rp-open">
-          <a href="downloads/wiesel-capital-report-unternehmer.pdf" target="_blank" rel="noopener" class="btn-p lp-cta" data-report-open>
+          <a href="report-pdf" target="_blank" rel="noopener" class="btn-p lp-cta" data-report-open>
             <span class="btn-text-wrap">
               <span class="btn-text btn-text-a">Report jetzt öffnen</span>
               <span class="btn-text btn-text-b">Report jetzt öffnen</span>
@@ -73,8 +91,12 @@
 
       <!-- Nächster Schritt: das Erstgespräch — dieselben drei Punkte wie auf der letzten Seite des Reports. -->
       <div class="rp-card rp-next">
-        <a class="rp-mock" href="downloads/wiesel-capital-report-unternehmer.pdf" target="_blank" rel="noopener" aria-label="Report öffnen">
-          <img src="img/report/report-mockup.webp" width="1200" height="900" alt="" loading="lazy"/>
+        <a class="rp-mock" href="report-pdf" target="_blank" rel="noopener" aria-label="Report öffnen">
+          <span class="rp-stack">
+            <img class="rp-stack-page rp-stack-page--l" src="img/report/seite-09.jpg" width="580" height="820" alt="" loading="lazy"/>
+            <img class="rp-stack-page rp-stack-page--r" src="img/report/seite-04.jpg" width="580" height="820" alt="" loading="lazy"/>
+            <img class="rp-stack-cover" src="img/report/cover.jpg" width="800" height="1132" alt="" loading="lazy"/>
+          </span>
         </a>
         <div class="rp-next-body">
           <span class="eyebrow">Dein nächster Schritt</span>
@@ -115,7 +137,7 @@
   </div>
 </footer>
 
-<script src="js/report.js?v=2" defer></script>
+<script src="js/report.js?v=3" defer></script>
 <script src="js/script.js?v=103" defer></script>
 
 </body>

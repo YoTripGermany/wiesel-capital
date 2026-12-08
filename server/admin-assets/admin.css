@@ -372,6 +372,48 @@ textarea.adm-input { resize: vertical; line-height: 1.55; }
 .adm-table .adm-link { padding: 0; font-weight: 500; }
 .adm-table-actions { text-align: right; white-space: nowrap; }
 
+/* Cover-Test und Einrichtungsstand */
+.adm-section { margin-top: 44px; }
+.adm-section-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 14px 24px;
+  flex-wrap: wrap;
+  margin-bottom: 16px;
+}
+.adm-section-head h2 { font-size: 22px; font-weight: 700; letter-spacing: -.015em; color: var(--text-h); }
+.adm-range { display: flex; align-items: center; gap: 10px 12px; flex-wrap: wrap; font-size: 13.5px; color: var(--text-m); }
+.adm-range label { display: flex; align-items: center; gap: 7px; }
+.adm-range .adm-input { width: auto; padding: 8px 10px; font-size: 14px; }
+.adm-range .adm-btn { padding: 9px 16px; }
+.adm-num { text-align: right !important; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.adm-table--stats td:first-child { white-space: normal; color: var(--text-h); }
+.adm-page-cell { display: flex; align-items: center; gap: 14px; }
+.adm-page-cell > span:last-child { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; }
+.adm-page-cell .adm-link { font-size: 13px; }
+.adm-btn--line { border: 1px solid var(--line); background: #fff; color: var(--text-h); }
+.adm-btn--line:hover { border-color: var(--gl); }
+.adm-nowrap { white-space: nowrap; }
+.adm-table--stats tfoot td { border-top: 2px solid var(--line); border-bottom: none; font-weight: 700; }
+.adm-table-quiet td { color: var(--text-m) !important; }
+.adm-cover { flex: 0 0 auto; width: 34px; height: 48px; object-fit: cover; border-radius: 3px; box-shadow: 0 2px 8px rgba(24,39,27,.18); }
+.adm-cover--none { box-shadow: none; }
+.adm-pill { display: inline-block; padding: 4px 10px; border-radius: 999px; font-size: 12.5px; font-weight: 600; white-space: nowrap; }
+.adm-pill--ok { background: #e4f2e4; color: #1f6b33; }
+.adm-pill--wait { background: #fbf1d8; color: #85610c; }
+.adm-pill--plain { background: #eef0ec; color: #5a665c; }
+.adm-pill--warn { background: #fbe6e0; color: #a03a23; }
+.adm-setup { list-style: none; display: grid; gap: 8px; margin: 0 0 6px; }
+.adm-setup li { position: relative; padding: 12px 16px 12px 40px; background: #fff; border-radius: var(--radius-md); font-size: 14.5px; line-height: 1.5; color: var(--text-p); box-shadow: 0 4px 22px rgba(24,39,27,.04); }
+.adm-setup li::before { content: ''; position: absolute; left: 16px; top: 18px; width: 10px; height: 10px; border-radius: 50%; }
+.adm-setup li.is-on::before { background: #2e8b4a; }
+.adm-setup li.is-off::before { background: #d08a1c; }
+.adm-setup strong { color: var(--text-h); }
+.adm-testmail { display: flex; align-items: center; gap: 10px 12px; flex-wrap: wrap; margin-top: 14px; font-size: 14px; color: var(--text-m); }
+.adm-testmail .adm-input { width: 260px; max-width: 100%; padding: 9px 12px; font-size: 14px; }
+.adm-testmail .adm-btn { padding: 9px 16px; }
+
 
 /* ── 5. EDITOR ── */
 
@@ -620,6 +662,11 @@ textarea.adm-input { resize: vertical; line-height: 1.55; }
   .adm-table td:first-child { white-space: normal; }
   .adm-table-actions { justify-content: flex-end !important; }
   .adm-table-actions::before { display: none; }
+  .adm-num { text-align: right !important; }
+  .adm-table--stats td:first-child { justify-content: flex-start; text-align: left; }
+  .adm-range .adm-input { flex: 1; }
+  .adm-table--stats td:first-child::before { display: none; }
+  .adm-table--stats tfoot, .adm-table--stats tfoot tr { display: block; }
 
   .adm-editor { padding: 20px 16px 72px; gap: 20px; }
   .adm-editor-side { grid-template-columns: minmax(0, 1fr); }

@@ -1,17 +1,17 @@
 /* ============================================================
-   WIESEL CAPITAL — Landingpage /report und /report-danke
+   WIESEL CAPITAL — Report-Landingpages
+   /report, /report-1 … /report-6, /report-bestaetigen, /report-danke
    ============================================================
    Ergänzt css/style.css und css/erstgespraech.css. Kopfzeile,
    dunkle Hero-Bühne, Häkchen (.lp-check), Buttons (.lp-cta),
    Formularfelder (.qf-input, .qf-label) und Footer kommen von
-   dort; hier steht nur, was diese beiden Seiten zusätzlich
-   brauchen.
+   dort; hier steht nur, was diese Seiten zusätzlich brauchen.
 
    1. Hero-Karte: Report + Formular
    2. „Nach diesem Report weißt du …“
    3. „Was im Report steckt“
    4. Abschluss und Footer-Hinweis
-   5. Danke-Seite
+   5. Danke-Seite und „Schau in dein Postfach“
    6. Responsive
    ============================================================ */
 
@@ -45,13 +45,37 @@
   background: radial-gradient(90% 80% at 50% 8%, #fbf8f1 0%, #ece3d1 100%);
   overflow: hidden;
 }
-/* Etwas größer als die Fläche: Die hinteren Seiten dürfen am Rand leicht
-   angeschnitten sein, dafür ist das Titelblatt gut lesbar. */
-.rp-mock img {
+/* Der Stapel: zwei Innenseiten schräg dahinter, das Titelblatt davor.
+   Etwas größer als die Fläche — die hinteren Seiten dürfen am Rand leicht
+   angeschnitten sein, dafür ist das Titelblatt gut lesbar. Alle Maße in
+   Prozent des Stapels, damit er in jeder Breite gleich aussieht. */
+.rp-stack {
+  position: relative;
+  display: block;
   flex: 0 0 auto;
   width: 122%;
+  aspect-ratio: 4 / 3;
+}
+.rp-stack img {
+  position: absolute;
   max-width: none;
   height: auto;
+  border-radius: 5px;
+  background: #ffffff;
+}
+.rp-stack-page {
+  top: 15.5%;
+  width: 36.5%;
+  box-shadow: 0 14px 34px rgba(30, 36, 24, .18);
+}
+.rp-stack-page--l { left: 4.5%; transform: rotate(-9deg); }
+.rp-stack-page--r { right: 4.5%; transform: rotate(8deg); }
+.rp-stack-cover {
+  top: 5.4%;
+  left: 27.25%;
+  width: 45.5%;
+  transform: rotate(-1.6deg);
+  box-shadow: 0 22px 50px rgba(20, 26, 16, .34);
 }
 
 .rp-form {
@@ -77,9 +101,52 @@
   font-weight: 500;
   color: var(--text-m);
 }
+.rp-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 12px;
+}
 .rp-field { margin-bottom: 14px; }
 .rp-form .qf-error { margin-top: 6px; }
 .rp-form-error { margin: 0 0 12px; }
+
+/* Hinweis über den Feldern, z. B. nach einem abgelaufenen Link. */
+.rp-form-note {
+  margin: 0 0 16px;
+  padding: 12px 14px;
+  border-radius: var(--radius-md);
+  background: #fbf6ea;
+  border: 1px solid rgba(184, 144, 42, .34);
+  font-size: 13.5px;
+  line-height: 1.5;
+  color: var(--text-h);
+}
+
+/* Einwilligung: Kästchen links, Text rechts daneben. */
+.rp-agree {
+  display: flex;
+  align-items: flex-start;
+  gap: 11px;
+  margin: 4px 0 14px;
+}
+.rp-agree input {
+  flex: 0 0 auto;
+  width: 20px;
+  height: 20px;
+  margin: 1px 0 0;
+  accent-color: var(--gold);
+  cursor: pointer;
+}
+.rp-agree input.is-invalid { outline: 2px solid #b0442c; outline-offset: 2px; }
+.rp-agree label {
+  font-size: 12.5px;
+  line-height: 1.55;
+  color: var(--text-m);
+  cursor: pointer;
+}
+.rp-agree a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
+.rp-agree a:hover { color: var(--gold); }
+.rp-agree + .qf-error { margin: -6px 0 14px; }
 
 /* Für Menschen unsichtbares Feld (Schutz vor automatischen Einsendungen). */
 .rp-hp {
@@ -100,15 +167,15 @@
 }
 .rp-submit[disabled] { opacity: .72; cursor: progress; }
 
+/* Kurzer Hinweis unter dem Button: Was passiert nach dem Absenden. */
 .rp-consent {
-  margin-top: 14px;
+  margin-top: 12px;
   font-family: var(--fh);
-  font-size: 12px;
-  line-height: 1.55;
+  font-size: 12.5px;
+  line-height: 1.5;
   color: var(--text-m);
+  text-align: center;
 }
-.rp-consent a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
-.rp-consent a:hover { color: var(--gold); }
 
 
 /* ── 2. NACH DEM REPORT ── */
@@ -325,7 +392,7 @@
 .rp-risk a:hover { color: var(--gl); }
 
 
-/* ── 5. DANKE-SEITE ── */
+/* ── 5. DANKE-SEITE UND „SCHAU IN DEIN POSTFACH“ ── */
 
 .rp-danke .lp-hero-head { margin-bottom: 52px; }
 .rp-open { margin-top: 32px; }
@@ -385,6 +452,61 @@
   color: var(--text-h);
 }
 
+/* „Schau in dein Postfach“: eine schmale Karte mit den drei Schritten. */
+.rp-inbox-card {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0;
+  max-width: 620px;
+  padding: 34px 36px 30px;
+}
+.rp-inbox-card .rp-steps { margin: 0 0 26px; }
+.rp-resend {
+  padding-top: 22px;
+  border-top: 1px solid var(--cm);
+  font-family: var(--fh);
+}
+.rp-resend-p {
+  font-size: 14.5px;
+  line-height: 1.55;
+  color: var(--text-p);
+}
+.rp-resend-p strong { color: var(--text-h); }
+.rp-resend-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 22px;
+  margin-top: 14px;
+}
+.rp-resend-btn {
+  padding: 11px 20px;
+  border: 1.5px solid var(--gold);
+  border-radius: 999px;
+  background: transparent;
+  font-family: var(--fh);
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text-h);
+  cursor: pointer;
+  transition: background .2s ease;
+}
+.rp-resend-btn:hover { background: rgba(184, 144, 42, .1); }
+.rp-resend-btn[disabled] { opacity: .5; cursor: default; background: transparent; }
+.rp-resend-link {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--text-m);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.rp-resend-link:hover { color: var(--gold); }
+.rp-resend-status {
+  margin-top: 14px;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--text-h);
+}
+
 
 /* ── 6. RESPONSIVE ── */
 
@@ -399,10 +521,12 @@
      Bühne endet dann ungefähr dort, wo das Formular beginnt. */
   .rp-card { grid-template-columns: minmax(0, 1fr); max-width: 560px; padding: 12px; }
   .rp-mock { padding: 14px 12px; }
-  .rp-mock img { width: 100%; max-width: 420px; }
+  .rp-stack { width: 100%; max-width: 420px; }
   .rp-form, .rp-next-body { padding: 14px 12px 12px; }
-  .rp-hero .lp-hero-stage { height: calc(100% - 560px); }
+  .rp-hero .lp-hero-stage { height: calc(100% - 640px); }
   .rp-danke .lp-hero-stage { height: calc(100% - 470px); }
+  .rp-inbox .lp-hero-stage { height: calc(100% - 330px); }
+  .rp-inbox-card { padding: 28px 26px 26px; }
 
   .rp-learn { grid-template-columns: minmax(0, 1fr); gap: 36px; max-width: 620px; }
   .rp-learn-photo { aspect-ratio: 16 / 11; }
@@ -416,9 +540,10 @@
   .rp-form { scroll-margin-top: 84px; }
   .rp-form-h { font-size: 23px; }
   .rp-form-sub { margin-bottom: 16px; }
-  .rp-hero .lp-hero-stage { height: calc(100% - 580px); }
+  .rp-hero .lp-hero-stage { height: calc(100% - 640px); }
   .rp-danke .lp-hero-head { margin-bottom: 36px; }
   .rp-danke .lp-hero-stage { height: calc(100% - 500px); }
+  .rp-inbox .lp-hero-stage { height: calc(100% - 330px); }
   .rp-open { margin-top: 26px; }
   .rp-open .lp-cta { width: 100%; justify-content: center; }
 
@@ -434,6 +559,15 @@
   .rp-stat:first-child { border-top: none; }
   .rp-note { text-align: left; }
   .rp-risk { margin-bottom: 22px; padding-bottom: 22px; }
+}
+
+@media (max-width: 480px) {
+  /* Das Formular wird auf schmalen Bildschirmen höher (der Einwilligungstext
+     bricht öfter um) — die dunkle Bühne endet entsprechend früher. */
+  .rp-hero .lp-hero-stage { height: calc(100% - 690px); }
+  .rp-danke .lp-hero-stage { height: calc(100% - 500px); }
+  .rp-inbox .lp-hero-stage { height: calc(100% - 420px); }
+  .rp-inbox-card { padding: 24px 20px 22px; }
 }
 
 @media (max-width: 420px) {

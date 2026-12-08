@@ -6,7 +6,8 @@
      /admin/login           Anmeldung
      /admin/artikel/neu     neuer Artikel
      /admin/artikel/<id>    Artikel bearbeiten
-     /admin/anfragen        Report-Anfragen von der Landingpage /report
+     /admin/anfragen        Report-Anfragen und Auswertung der Testseiten
+                            /report-1 … /report-6 (Besucher, Anfragen, bestätigt)
      /admin/anfragen.csv    dieselben Anfragen als Tabelle zum Herunterladen
 
    Schnittstelle (nur angemeldet, JSON):
@@ -15,6 +16,7 @@
      PUT    /admin/api/posts/<id>     speichern
      DELETE /admin/api/posts/<id>     löschen
      DELETE /admin/api/leads/<id>     Report-Anfrage löschen
+     POST   /admin/api/testmail       Muster der Bestätigungs-E-Mail verschicken
      POST   /admin/api/images         Bild hochladen (Rohdaten)
    ============================================================ */
 
@@ -27,6 +29,9 @@ import * as auth from './auth.js';
 import { cleanArticleHtml, cleanLine } from './sanitize.js';
 import { slugify } from './util.js';
 import { imageUrl } from './blog.js';
+import { sendSampleMail } from './report.js';
+import { mailConfigured } from './mail.js';
+import { VARIANTS, variantOf } from './report-variants.js';
 import { loginPage, dashboardPage, editorPage, leadsPage, adminNoticePage } from './views/admin.js';
 
 export const adminRouter = express.Router();
@@ -67,9 +72,24 @@ adminRouter.get('/admin', requireLoginPage, async (req, res) => {
   page(res, dashboardPage({ posts, leadCount }));
 });
 
+/* Zeitraum der Auswertung: ?von=JJJJ-MM-TT&bis=JJJJ-MM-TT, beides freiwillig. */
+const dayParam = value => (typeof value === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value) && !Number.isNaN(Date.parse(value)) ? value : null);
+
 adminRouter.get('/admin/anfragen', requireLoginPage, async (req, res) => {
-  page(res, leadsPage({ leads: await db.listLeads(), hubspotConnected: Boolean(HUBSPOT_REPORT_FORM_GUID) }));
+  const from = dayParam(req.query.von);
+  const to = dayParam(req.query.bis);
+  const [leads, stats] = await Promise.all([db.listLeads(), db.reportStats({ from, to })]);
+  page(res, leadsPage({
+    leads,
+    from,
+    to,
+    rows: [...VARIANTS.values()].map(variant => ({ variant, ...(stats.get(variant.key) || { visitors: 0, leads: 0, confirmed: 0, direct: 0, opened: 0 }) })),
+    hubspotConnected: Boolean(HUBSPOT_REPORT_FORM_GUID),
+    mailReady: mailConfigured(),
+  }));
 });
+
+const LEAD_STATUS = { bestaetigt: 'bestätigt', offen: 'wartet auf Bestätigung', direkt: 'ohne Bestätigung' };
 
 /* Tabelle für Excel: Semikolon als Trenner und UTF-8 mit Kennung, damit
    Umlaute stimmen. Werte, die Excel als Formel lesen würde (z. B. eine
@@ -81,10 +101,16 @@ adminRouter.get('/admin/anfragen.csv', requireLoginPage, async (req, res) => {
     return `"${text.replace(/"/g, '""')}"`;
   };
   const stamp = new Intl.DateTimeFormat('de-DE', { dateStyle: 'short', timeStyle: 'short', timeZone: 'Europe/Berlin' });
+  const when = date => (date ? stamp.format(new Date(date)) : '');
   const leads = await db.listLeads(100000);
   const lines = [
-    ['Datum', 'Vorname', 'E-Mail', 'Telefon', 'Quelle', 'An HubSpot übermittelt'].map(cell).join(';'),
-    ...leads.map(l => [stamp.format(new Date(l.created_at)), l.first_name, l.email, l.phone, l.source, l.hubspot_sent ? 'ja' : 'nein'].map(cell).join(';')),
+    ['Datum', 'Vorname', 'Nachname', 'E-Mail', 'Telefon', 'Titelseite', 'Status', 'Bestätigt am', 'Report geöffnet am', 'Quelle', 'An HubSpot übermittelt', 'Einwilligung (Wortlaut)'].map(cell).join(';'),
+    ...leads.map(l => [
+      when(l.created_at), l.first_name, l.last_name, l.email, l.phone,
+      variantOf(l.variant).label,
+      l.suspicious ? 'Spam-Verdacht' : (LEAD_STATUS[l.status] || l.status),
+      when(l.confirmed_at), when(l.opened_at), l.source, l.hubspot_sent ? 'ja' : 'nein', l.consent_text,
+    ].map(cell).join(';')),
   ];
   res.set({
     'Content-Type': 'text/csv; charset=utf-8',
@@ -250,6 +276,21 @@ api.post('/images', express.raw({ type: () => true, limit: '6mb' }), async (req,
 api.delete('/leads/:id', async (req, res) => {
   const deleted = postId(req) ? await db.deleteLead(postId(req)) : false;
   if (!deleted) return res.status(404).json({ error: 'Diese Anfrage gibt es nicht mehr.' });
+  res.json({ ok: true });
+});
+
+/* Schickt die Bestätigungs-E-Mail als Muster an eine Adresse — zum Prüfen,
+   ob der Versand eingerichtet ist und wie die E-Mail ankommt. */
+api.post('/testmail', json, async (req, res) => {
+  const email = cleanLine(req.body?.email, 160).toLowerCase();
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) return res.status(422).json({ error: 'Bitte eine gültige E-Mail-Adresse eingeben.' });
+  if (!mailConfigured()) return res.status(409).json({ error: 'Der E-Mail-Versand ist noch nicht eingerichtet.' });
+  try {
+    await sendSampleMail(email);
+  } catch (err) {
+    console.error('[admin] Test-E-Mail nicht verschickt:', err.message);
+    return res.status(502).json({ error: `Die E-Mail wurde nicht angenommen: ${err.message}` });
+  }
   res.json({ ok: true });
 });
 

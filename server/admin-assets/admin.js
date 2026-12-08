@@ -123,6 +123,23 @@
   });
 
 
+  var testMail = $('testMailForm');
+  if (testMail) {
+    testMail.addEventListener('submit', async function (event) {
+      event.preventDefault();
+      var button = testMail.querySelector('button');
+      button.disabled = true;
+      try {
+        await api('POST', '/admin/api/testmail', { email: $('testMailTo').value.trim() });
+        toast('Die E-Mail ist unterwegs. Schau in dein Postfach.');
+      } catch (error) {
+        toast(error.message, { error: true });
+      }
+      button.disabled = false;
+    });
+  }
+
+
   /* ── 4. EDITOR ── */
 
   var content = $('fContent');
