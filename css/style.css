@@ -4393,3 +4393,15 @@ body.vlb-open { overflow: hidden; }
   .cc { animation: none; }
   .cc-switch, .cc-switch::after, .cc-btn { transition: none; }
 }
+
+/* ── Long button labels on narrow phones ─────────────────────────────
+   "Persönliches Strategiegespräch vereinbaren" is wider than the content
+   column of a 320–360px phone. The label has to stay on one line (the
+   hover animation swaps two stacked copies), so the button itself gets
+   tighter instead of running off-centre or past the screen edge. */
+@media (max-width: 400px) {
+  .btn-p.btn-p-long { padding-left: 18px; padding-right: 18px; font-size: 13px; }
+}
+@media (max-width: 340px) {
+  .btn-p.btn-p-long { padding-left: 11px; padding-right: 11px; font-size: 12px; }
+}
