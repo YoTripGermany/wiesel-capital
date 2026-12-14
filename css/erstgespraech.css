@@ -309,6 +309,7 @@
   line-height: 1.2;
   color: var(--text-h);
   margin: 0 0 18px;
+  text-wrap: balance;
 }
 .lp-offer-list {
   list-style: none;

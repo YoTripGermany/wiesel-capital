@@ -430,7 +430,7 @@ const QualificationForm = (function () {
           ${textfeld('telefon', 'Telefonnummer', 'tel', 'tel', 'tel')}
           ${textfeld('email', 'E-Mail-Adresse', 'email', 'email', 'email')}
         </div>
-        <p class="qf-hint">Deine Angaben verwenden wir ausschließlich zur Kontaktaufnahme rund um dein Erstgespräch. <a href="datenschutz">Datenschutzerklärung</a></p>`;
+        <p class="qf-hint">Deine Angaben verwenden wir ausschließlich zur Kontaktaufnahme rund um dein Strategiegespräch. <a href="datenschutz">Datenschutzerklärung</a></p>`;
     }
 
     if (schritt === 3) {
@@ -480,9 +480,9 @@ const QualificationForm = (function () {
     return `
       <div class="qf-termin">
         <h1 class="qf-frage" tabindex="-1">Such dir jetzt deinen Termin mit <em class="qf-gold">Finn Wiesel</em> aus.</h1>
-        <p class="qf-termin-sub">Wähle einfach einen passenden Zeitpunkt für dein kostenloses Erstgespräch.</p>
+        <p class="qf-termin-sub">Wähle einfach einen passenden Zeitpunkt für dein kostenloses Strategiegespräch.</p>
         <div class="qf-embed">
-          <iframe src="${esc(buchungsUrl(true))}" title="Terminauswahl für dein kostenloses Erstgespräch" data-qf-scheduler></iframe>
+          <iframe src="${esc(buchungsUrl(true))}" title="Terminauswahl für dein kostenloses Strategiegespräch" data-qf-scheduler></iframe>
         </div>
       </div>`;
   }

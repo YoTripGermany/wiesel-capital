@@ -123,7 +123,7 @@ export function blogIndexPage({ posts, categories, category, page, totalPages })
   </section>
 ${finalCta({
     heading: 'Aus Wissen wird erst mit einem <em>klaren System</em> Vermögen.',
-    text: 'In einem persönlichen, kostenlosen Erstgespräch schauen wir uns an, wo Sie heute stehen und ob der Ansatz von Wiesel Capital zu Ihren Zielen passt.',
+    text: 'In einem persönlichen, kostenlosen Strategiegespräch schauen wir uns an, wo Sie heute stehen und ob der Ansatz von Wiesel Capital zu Ihren Zielen passt.',
   })}`;
 
   const filtered = Boolean(category) || page > 1;
@@ -251,7 +251,7 @@ ${related.length ? `
   </section>` : ''}
 ${finalCta({
     heading: 'Sie möchten Ihr Vermögen <em>systematisch</em> strukturieren?',
-    text: 'In einem persönlichen, kostenlosen Erstgespräch schauen wir uns an, wo Sie heute stehen und ob der Ansatz von Wiesel Capital zu Ihren Zielen passt.',
+    text: 'In einem persönlichen, kostenlosen Strategiegespräch schauen wir uns an, wo Sie heute stehen und ob der Ansatz von Wiesel Capital zu Ihren Zielen passt.',
   })}`;
 
   return sitePage({

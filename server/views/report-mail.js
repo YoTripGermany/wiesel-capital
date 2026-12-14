@@ -114,7 +114,7 @@ export function reportMail({ firstName, link }) {
       ],
       button: { url: link, label: 'Report öffnen' },
       after: [
-        `<strong style="color:#18271b;">Dein nächster Schritt:</strong> In 30&nbsp;Minuten schauen wir gemeinsam auf deine Situation und prüfen, ob das Wiesel-System zu dir passt&nbsp;– kostenlos. <a href="${termin}" style="color:#b8902a;font-weight:bold;">Termin für das Erstgespräch wählen</a>`,
+        `<strong style="color:#18271b;">Dein nächster Schritt:</strong> In 30&nbsp;Minuten schauen wir gemeinsam auf deine Situation und prüfen, ob das Wiesel-System zu dir passt&nbsp;– kostenlos. <a href="${termin}" style="color:#b8902a;font-weight:bold;">Termin für das Strategiegespräch wählen</a>`,
       ],
       footer: [esc(abmelden), esc(risiko)],
     }),
