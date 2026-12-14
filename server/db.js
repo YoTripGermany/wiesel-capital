@@ -14,6 +14,7 @@
 import pg from 'pg';
 import { DATABASE_URL } from './config.js';
 import { seedIfEmpty } from './seed/seed.js';
+import { renameTermOnce } from './seed/rename-term.js';
 
 let pool = null;
 let ready = false;
@@ -116,6 +117,7 @@ export async function initDb() {
   try {
     await pool.query(SCHEMA);
     await seedIfEmpty(pool);
+    await renameTermOnce(pool);
     ready = true;
     console.log('[db] verbunden, Blog ist aktiv.');
   } catch (err) {
